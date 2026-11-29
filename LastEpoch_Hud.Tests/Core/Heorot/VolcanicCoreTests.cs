@@ -40,23 +40,12 @@ public sealed class VolcanicCoreTests
         VolcanicValues.Set(values);
         try
         {
-            Assert.Equal(.25f, VolcanicValues.IncreasedFirePerIgnite);
             Assert.Equal(.02f, VolcanicValues.FireLeech);
             Assert.Equal(.02f, VolcanicValues.NecroticLeech);
             Assert.Equal(1f, VolcanicValues.IgniteAttackersChance);
             Assert.Equal(50f, VolcanicValues.IgniteDamagePerResistance);
         }
         finally { VolcanicValues.Set(new Dictionary<string, float>()); }
-    }
-
-    [Fact]
-    public void WrathScalesWithIgniteStacksAndTheWearersEffect()
-    {
-        VolcanicValues.Set(new Dictionary<string, float>());
-        Assert.Equal(0f, VolcanicValues.WrathIncreasedFire(0));
-        Assert.Equal(.75f, VolcanicValues.WrathIncreasedFire(3), 4);
-        Assert.Equal(.9f, VolcanicValues.WrathIncreasedFire(3, .2f), 4);
-        Assert.Equal(0f, VolcanicValues.WrathIncreasedFire(float.NaN));
     }
 
     [Fact]

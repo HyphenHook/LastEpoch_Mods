@@ -79,7 +79,6 @@ internal static class VolcanicBuffs
     // The lines no native stat can express. Their numbers come from VolcanicValues.csv.
     private static string[] CustomLines(VolcanicBuffKind kind) => kind switch
     {
-        VolcanicBuffKind.Wrath => new[] { Percent(VolcanicValues.IncreasedFirePerIgnite) + "% increased Fire Damage per stack of Ignite on the target." },
         VolcanicBuffKind.Hunger => new[]
         {
             Percent(VolcanicValues.FireLeech) + "% of Fire damage dealt is leeched as Health.",

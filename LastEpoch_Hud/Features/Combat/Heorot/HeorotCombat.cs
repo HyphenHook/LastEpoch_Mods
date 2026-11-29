@@ -52,8 +52,7 @@ internal static class HeorotCombat
     // The main owner calls this after HeorotBuffs.Tick. No native query/allocation when empty.
     internal static void Tick()
     {
-        if (recipes.Count == 0 || HeorotBuffs.IsActive(Refs_Manager.player_actor, HeorotBuffKind.Power)
-            || VolcanicBuffs.IsActive(Refs_Manager.player_actor, VolcanicBuffKind.Wrath)) return;
+        if (recipes.Count == 0 || HeorotBuffs.IsActive(Refs_Manager.player_actor, HeorotBuffKind.Power)) return;
         lock (recipeLock)
         {
             foreach (var entry in recipes.Values) IL2CPP.il2cpp_gchandle_free(entry.WeakHandle);
@@ -115,9 +114,9 @@ internal static class HeorotCombat
             StatList __3, float __4, float __5, DamageType __6, DamageStats __result)
         {
             if (rebuilding || __0 == null || __2.IsNullOrDestroyed() || __result == null
-                || __result.damage == null || __result.damage.Length <= Math.Max(ColdIndex, FireIndex)) return;
+                || __result.damage == null || __result.damage.Length <= ColdIndex) return;
             var owner = __2.TryCast<BaseStats>()?.actor;
-            if (!HeorotBuffs.IsActive(owner, HeorotBuffKind.Power) && !VolcanicBuffs.IsActive(owner, VolcanicBuffKind.Wrath)) return;
+            if (!HeorotBuffs.IsActive(owner, HeorotBuffKind.Power)) return;
             var baseCopy = new DamageStatsHolder.BaseDamageStats(__0);
             if (__0.damage != null) baseCopy.damage = new Il2CppStructArray<float>(__0.damage.ToArray());
             Remember(__result, new Recipe
@@ -147,32 +146,20 @@ internal static class HeorotCombat
         {
             if (rebuilding || __0 == null || __instance.actor.IsNullOrDestroyed()
                 || __instance.actor.ailmentReceiver.IsNullOrDestroyed()) return;
-            bool power = HeorotBuffs.IsActive(__3, HeorotBuffKind.Power);
-            bool wrath = VolcanicBuffs.IsActive(__3, VolcanicBuffKind.Wrath);
-            if (power || wrath)
+            if (HeorotBuffs.IsActive(__3, HeorotBuffKind.Power))
             {
-                var receiver = __instance.actor.ailmentReceiver;
-                var rules = new List<(int Index, AT Tag, float Increased)>(2);
-                if (power)
-                {
-                    float increased = HeorotRules.PowerIncreasedCold(true, receiver.getStacks((AilmentID)HeorotRules.ChillId),
-                        HeorotBuffs.EffectOf(__3, HeorotBuffKind.Power));
-                    if (increased > 0) rules.Add((ColdIndex, AT.Cold, increased));
-                }
-                if (wrath)
-                {
-                    float increased = VolcanicValues.WrathIncreasedFire(receiver.getStacks(AilmentID.Ignite),
-                        VolcanicBuffs.EffectOf(__3, VolcanicBuffKind.Wrath));
-                    if (increased > 0) rules.Add((FireIndex, AT.Fire, increased));
-                }
-                if (rules.Count > 0) __0 = Rebuilt(__0, rules, __3);
+                float increased = HeorotRules.PowerIncreasedCold(true,
+                    __instance.actor.ailmentReceiver.getStacks((AilmentID)HeorotRules.ChillId),
+                    HeorotBuffs.EffectOf(__3, HeorotBuffKind.Power));
+                if (increased > 0)
+                    __0 = Rebuilt(__0, new List<(int Index, AT Tag, float Increased)>(1) { (ColdIndex, AT.Cold, increased) }, __3);
             }
             Leech(__0, __3, __instance.actor);
         }
     }
 
-    // The target-dependent increased damage of Heorot's Power (Cold, per Chill) and Bhuldar's Wrath (Fire, per Ignite):
-    // each rebuilds only its own damage type from the original inputs, so the two never feed each other.
+    // The target-dependent increased damage of Heorot's Power (Cold, per Chill):
+    // it rebuilds only its own damage type from the original inputs.
     private static DamageStats Rebuilt(DamageStats damage, List<(int Index, AT Tag, float Increased)> rules, Actor owner)
     {
         var recipe = Find(damage);
