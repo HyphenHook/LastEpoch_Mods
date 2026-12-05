@@ -91,7 +91,7 @@ internal static class ShadowMirageEmblem
     {
         var lines = new List<string>
         {
-            "Lethal Mirage consumes a Frenzy Charge instead of going on cooldown",
+            FrenzyLine,
         };
         if (expanded)
             lines.Add(
@@ -116,6 +116,8 @@ internal static class ShadowMirageEmblem
         return string.Join("\n", lines);
     }
 
+    private const string FrenzyLine = "Lethal Mirage consumes a Frenzy Charge instead of going on cooldown";
+
     private static string Explain(string text) => "<color=#99B0FF>" + text + "</color>";
 
     // The Alt tooltip (range and explanation modes) shows the context lines.
@@ -137,8 +139,24 @@ internal static class ShadowMirageEmblem
                 || __4 == TooltipMode.Explanation;
             if (!expanded)
                 return;
-            __result = new Il2CppSystem.Collections.Generic.List<string>();
-            __result.Add(DescriptionText(true));
+            // Keep the game's own lines (the copied Lethal Mirage mods) and swap only this Charm's lines for the
+            // ones with context. A new list: the game may cache the one it returned.
+            var withContext = new Il2CppSystem.Collections.Generic.List<string>();
+            bool swapped = false;
+            if (__result != null)
+                foreach (string line in __result)
+                {
+                    if (!swapped && line != null && line.Contains(FrenzyLine))
+                    {
+                        withContext.Add(DescriptionText(true));
+                        swapped = true;
+                    }
+                    else
+                        withContext.Add(line);
+                }
+            if (!swapped)
+                withContext.Add(DescriptionText(true));
+            __result = withContext;
         }
     }
 
