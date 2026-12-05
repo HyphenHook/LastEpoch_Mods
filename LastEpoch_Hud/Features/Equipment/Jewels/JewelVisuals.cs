@@ -23,6 +23,7 @@ internal static class JewelVisuals
         string asset = EssenceOfTyranny.IsEssence(item) ? "essence_of_tyranny"
             : HeorotCore.IsCore(item) ? "heorot_core"
             : VolcanicCore.IsCore(item) ? "volcanic_core"
+            : LagonCore.IsCore(item) ? "lagon_core"
             : Assets[item.subType];
         var sprite = OrbArt.Named(asset);
         if (sprite != null) Owned.Add(sprite);
@@ -47,6 +48,7 @@ internal static class JewelVisuals
         if (EssenceOfTyranny.IsEssence(item)) return Core.Heorot.EssenceOfTyrannyRules.Name;
         if (HeorotCore.IsCore(item)) return Core.Heorot.HeorotCoreRules.Name;
         if (VolcanicCore.IsCore(item)) return Core.Volcanic.VolcanicCoreRules.Name;
+        if (LagonCore.IsCore(item)) return Core.Lagon.LagonCoreRules.Name;
         string baseName = JewelBaseType.Names[item.subType];
         string prefix = null, suffix = null;
         int prefixTier = -1, suffixTier = -1;

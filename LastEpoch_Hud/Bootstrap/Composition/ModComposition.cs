@@ -5,6 +5,7 @@ using LastEpoch_Hud.Presentation.Overlays;
 using LastEpoch_Hud.Scripts;
 using LastEpoch_Hud.Scripts.Dev;
 using LastEpoch_Hud.Scripts.Mods.Character.Heorot;
+using LastEpoch_Hud.Scripts.Mods.Character.Lagon;
 using LastEpoch_Hud.Scripts.Mods.Character.Volcanic;
 using LastEpoch_Hud.Scripts.Mods.Economy;
 using LastEpoch_Hud.Scripts.Mods.Items.Accessories;
@@ -50,9 +51,11 @@ public static class ModComposition
             ModuleActions.Tick("Heorot.Buffs", HeorotBuffs.Tick),
             ModuleActions.Tick("Volcanic.Buffs", VolcanicBuffs.Tick),
             ModuleActions.Tick("Frenzy.Charges", Scripts.Mods.Character.Frenzy.FrenzyCharges.Tick),
+            ModuleActions.Tick("Lagon.Buffs", LagonBuffs.Tick),
             ModuleActions.Tick("Frenzy.ChargeEffects", FrenzyChargeEffects.Tick),
             ModuleActions.Tick("Catalog.HeorotCore", HeorotCore.EnsureRegistered),
             ModuleActions.Tick("Catalog.VolcanicCore", VolcanicCore.EnsureRegistered),
+            ModuleActions.Tick("Catalog.LagonCore", LagonCore.EnsureRegistered),
             ModuleActions.Tick("Catalog.EssenceOfTyranny", EssenceOfTyranny.EnsureRegistered),
             ModuleActions.Tick("Heorot.Combat", HeorotCombat.Tick),
             ModuleActions.Tick("Heorot.Aura", HeorotAuraEffects.Tick),
@@ -67,6 +70,8 @@ public static class ModComposition
             ModuleActions.Tick("Equipment.Accessories", AccessoryStore.Tick),
             ModuleActions.Tick("Heorot.Core", HeorotCore.Tick),
             ModuleActions.Tick("Volcanic.Core", VolcanicCore.Tick),
+            ModuleActions.Tick("Lagon.Core", LagonCore.Tick),
+            ModuleActions.Tick("Lagon.Combat", LagonCombat.Tick),
             ModuleActions.Tick("Heorot.EssenceOfTyranny", EssenceOfTyranny.Tick),
             ModuleActions.Tick("Equipment.BaseTypePoc", EquipmentBaseTypePoc.Tick),
             ModuleActions.Tick("Login.OfflineOnly", Login_OfflineOnly.Tick),
@@ -80,6 +85,7 @@ public static class ModComposition
             ModuleActions.SceneUnloaded("Frenzy.ChargeEffectsCleanup", (_, _) => FrenzyChargeEffects.Clear()),
             ModuleActions.SceneUnloaded("Heorot.CoreCleanup", (_, _) => HeorotCore.Reset()),
             ModuleActions.SceneUnloaded("Volcanic.CoreCleanup", (_, _) => VolcanicCore.Reset()),
+            ModuleActions.SceneUnloaded("Lagon.CoreCleanup", (_, _) => LagonCore.Reset()),
             ModuleActions.SceneUnloaded("Heorot.EssenceCleanup", (_, _) => EssenceOfTyranny.Reset()),
             // Preserve the legacy quit order, even if one of these actions fails.
             ModuleActions.Shutdown("Inspector.Stop", InspectorServer.Stop),
@@ -88,6 +94,7 @@ public static class ModComposition
             ModuleActions.Shutdown("Frenzy.ChargeEffectsDispose", FrenzyChargeEffects.Clear),
             ModuleActions.Shutdown("Heorot.CoreDispose", HeorotCore.Reset),
             ModuleActions.Shutdown("Volcanic.CoreDispose", VolcanicCore.Reset),
+            ModuleActions.Shutdown("Lagon.CoreDispose", LagonCore.Reset),
             ModuleActions.Shutdown("Bazaar.Save", OfflineBazaarMarket.SaveOnQuit),
             ModuleActions.Shutdown("Unity.Cache", () => { Caching.ClearCache(); }),
         }, new LoggerFaultSink());

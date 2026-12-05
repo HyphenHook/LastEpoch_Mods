@@ -106,3 +106,7 @@ VolcanicCore.DropChance,0.05,Chance a Core drops when the last of the three Sham
 VolcanicCore.VariantWeight.1,75,Share of Volcanic Cores that give one buff (75% of Cores)
 VolcanicCore.VariantWeight.2,20,Share of Volcanic Cores that give two buffs (20% of Cores)
 VolcanicCore.VariantWeight.3,5,Share of Volcanic Cores that give all three buffs (5% of Cores)
+LagonCore.DropChance,0.05,Chance a Core drops when Lagon falls in an Empowered level-100 monolith fight
+LagonCore.VariantWeight.1,75,Share of Lagon Cores that give one buff (75% of Cores)
+LagonCore.VariantWeight.2,20,Share of Lagon Cores that give two buffs (20% of Cores)
+LagonCore.VariantWeight.3,5,Share of Lagon Cores that give all three buffs (5% of Cores)

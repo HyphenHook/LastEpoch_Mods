@@ -1,0 +1,10 @@
+# Lagon's Core buffs: the native stats each buff grants. These numbers are embedded in the mod at compile time, so edit them here and rebuild.
+# Buff = Tempest (Lagon's Tempest), Conduit (Lagon's Conduit) or Grounding (Lagon's Grounding). Kind = Added | Increased | AilmentChance.
+# Property = a game stat name (SyntheticProperty), or for AilmentChance the ailment name (Shock, ...). Tags = an AttackTag name or None.
+# Value: Added is a flat amount (resistance is a fraction, 0.6 = 60%); Increased and chances are fractions (0.6 = 60%, 1.35 = 135%). The tooltip wording is generated from these rows.
+Buff,Kind,Property,Tags,Value
+Tempest,Added,Damage,Lightning,40
+Tempest,AilmentChance,Shock,None,1.35
+Conduit,Increased,Damage,Lightning,0.6
+Grounding,Added,LightningResistance,None,0.6
+Grounding,Increased,WardDecayThreshold,None,0.25

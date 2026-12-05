@@ -20,12 +20,12 @@ public sealed class CompositionIntegrationTests
         Assert.Equal(new[] {
             "Data.Tunables", "Inspector.Start", "TestActions", "Base", "Inspector.Tick",
             "Catalog.Poc", "Catalog.Charms", "Catalog.Jewels", "Catalog.JewelAffixes",
-            "Heorot.Buffs", "Volcanic.Buffs", "Frenzy.Charges", "Frenzy.ChargeEffects", "Catalog.HeorotCore", "Catalog.VolcanicCore", "Catalog.EssenceOfTyranny", "Heorot.Combat", "Heorot.Aura", "Volcanic.Aura", "Bazaar.Market", "Bazaar.Refresh",
+            "Heorot.Buffs", "Volcanic.Buffs", "Frenzy.Charges", "Lagon.Buffs", "Frenzy.ChargeEffects", "Catalog.HeorotCore", "Catalog.VolcanicCore", "Catalog.LagonCore", "Catalog.EssenceOfTyranny", "Heorot.Combat", "Heorot.Aura", "Volcanic.Aura", "Bazaar.Market", "Bazaar.Refresh",
             "Crafting.Recombinator", "Crafting.MemoryReflector", "Crafting.AdvancedForge", "Crafting.IconSearch",
-            "Drops.OrbVisuals", "Equipment.Accessories", "Heorot.Core", "Volcanic.Core", "Heorot.EssenceOfTyranny", "Equipment.BaseTypePoc",
+            "Drops.OrbVisuals", "Equipment.Accessories", "Heorot.Core", "Volcanic.Core", "Lagon.Core", "Lagon.Combat", "Heorot.EssenceOfTyranny", "Equipment.BaseTypePoc",
             "Login.OfflineOnly", "Login.CharacterSelect", "Bazaar.WarmUp",
-            "Scenes.Loaded", "Cosmetics.SceneLoaded", "Scenes.Unloaded", "Heorot.AuraCleanup", "Volcanic.AuraCleanup", "Frenzy.ChargeEffectsCleanup", "Heorot.CoreCleanup", "Volcanic.CoreCleanup", "Heorot.EssenceCleanup",
-            "Inspector.Stop", "Heorot.AuraDispose", "Volcanic.AuraDispose", "Frenzy.ChargeEffectsDispose", "Heorot.CoreDispose", "Volcanic.CoreDispose", "Bazaar.Save", "Unity.Cache"
+            "Scenes.Loaded", "Cosmetics.SceneLoaded", "Scenes.Unloaded", "Heorot.AuraCleanup", "Volcanic.AuraCleanup", "Frenzy.ChargeEffectsCleanup", "Heorot.CoreCleanup", "Volcanic.CoreCleanup", "Lagon.CoreCleanup", "Heorot.EssenceCleanup",
+            "Inspector.Stop", "Heorot.AuraDispose", "Volcanic.AuraDispose", "Frenzy.ChargeEffectsDispose", "Heorot.CoreDispose", "Volcanic.CoreDispose", "Lagon.CoreDispose", "Bazaar.Save", "Unity.Cache"
         }, names);
         Assert.Equal("LastEpoch_Hud.Application.Runtime.ModRuntime", root.Properties.Single(p => p.Name == "Runtime").PropertyType.FullName);
     }

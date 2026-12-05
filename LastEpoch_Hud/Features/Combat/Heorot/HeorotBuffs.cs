@@ -292,8 +292,13 @@ internal static class HeorotBuffs
                     __result = frenzy;
                     return false;
                 }
-                if (!Volcanic.VolcanicBuffs.TryDescription(__instance, out string volcanic)) return true;
-                __result = Core.Heorot.BuffHoverText.Description(volcanic);
+                if (Volcanic.VolcanicBuffs.TryDescription(__instance, out string volcanic))
+                {
+                    __result = Core.Heorot.BuffHoverText.Description(volcanic);
+                    return false;
+                }
+                if (!Lagon.LagonBuffs.TryDescription(__instance, out string lagon)) return true;
+                __result = Core.Heorot.BuffHoverText.Description(lagon);
                 return false;
             }
             __result = Core.Heorot.BuffHoverText.Description(descriptions[(int)kind]); // numbers stay on the Core's Alt tooltip
@@ -320,8 +325,14 @@ internal static class HeorotBuffs
                     Volcanic.VolcanicBuffs.ApplyIcon(__instance);
                     return;
                 }
+                if (__instance.isAilment && Lagon.LagonBuffs.TryKind(__instance.id, out _))
+                {
+                    Lagon.LagonBuffs.ApplyIcon(__instance);
+                    return;
+                }
                 if (ownedIcons.Contains(__instance.content.overrideSprite)
                     || Volcanic.VolcanicBuffs.OwnsIcon(__instance.content.overrideSprite)
+                    || Lagon.LagonBuffs.OwnsIcon(__instance.content.overrideSprite)
                     || FrenzyChargeEffects.OwnsIcon(__instance.content.overrideSprite)) __instance.content.overrideSprite = null;
                 return;
             }
@@ -340,7 +351,7 @@ internal static class HeorotBuffs
         [HarmonyPostfix]
         private static void Postfix(BuffUIEntry __instance, float __0)
         {
-            if (!__instance.isAilment || (!TryKind(__instance.id, out _) && !Volcanic.VolcanicBuffs.TryKind(__instance.id, out _)) || __0 <= 1e20f) return;
+            if (!__instance.isAilment || (!TryKind(__instance.id, out _) && !Volcanic.VolcanicBuffs.TryKind(__instance.id, out _) && !Lagon.LagonBuffs.TryKind(__instance.id, out _)) || __0 <= 1e20f) return;
             __instance.noFixedDuration = true;
             __instance.ignoreRemainingDuration = true;
             __instance.timeOverlay?.SetActive(false);

@@ -1,0 +1,8 @@
+# Lagon's Core buffs: the named numbers used by custom code. Embedded at compile time; edit here and rebuild.
+Name,Value,Note
+EchoShare,0.3,Lagon's Tempest: share of a hit that echoes onto an enemy at its maximum Shock stacks (0.3 = 30%; an echo never echoes)
+LeechedWardShare,0.02,Lagon's Conduit: share of Lightning damage dealt that is leeched as Ward (0.02 = 2%)
+CriticalVulnerabilityRange,10,Lagon's Conduit: metres around you in which enemies are made Critically Vulnerable
+CriticalVulnerabilityInterval,2,Lagon's Conduit: seconds between those pulses
+WardPerResistance,50,Lagon's Grounding: Ward gained per 1% of your UNCAPPED Lightning Resistance when you are hit by Lightning damage (50 = 3750 Ward at 75%)
+WardCooldown,3,Lagon's Grounding: seconds before that can grant Ward again

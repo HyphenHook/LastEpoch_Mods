@@ -33,15 +33,17 @@ internal static class HeorotCore
         && HeorotCoreRules.IsCoreUnique(item.uniqueID);
 
     /// <summary>Heorot’s Core or Volcanic Shaman’s Core. Naming, tooltips, roll protection and the Eternity Cache treat them alike.</summary>
-    internal static bool IsAnyCore(ItemData item) => IsCore(item) || VolcanicCore.IsCore(item) || EssenceOfTyranny.IsEssence(item);
+    internal static bool IsAnyCore(ItemData item) => IsCore(item) || VolcanicCore.IsCore(item) || LagonCore.IsCore(item) || EssenceOfTyranny.IsEssence(item);
 
     private static string NameOf(ItemData item) => EssenceOfTyranny.IsEssence(item) ? EssenceOfTyrannyRules.Name
-        : VolcanicCore.IsCore(item) ? Core.Volcanic.VolcanicCoreRules.Name : HeorotCoreRules.Name;
+        : VolcanicCore.IsCore(item) ? Core.Volcanic.VolcanicCoreRules.Name
+        : LagonCore.IsCore(item) ? Core.Lagon.LagonCoreRules.Name : HeorotCoreRules.Name;
 
     /// <summary>The unique tooltip text of either Core.</summary>
     private static string DescriptionOf(ItemData item, bool expanded) =>
         EssenceOfTyranny.IsEssence(item) ? EssenceOfTyranny.Description(item, expanded)
-        : VolcanicCore.IsCore(item) ? VolcanicCore.Description(VolcanicCore.MaskOf(item), expanded) : Description(MaskOf(item), expanded);
+        : VolcanicCore.IsCore(item) ? VolcanicCore.Description(VolcanicCore.MaskOf(item), expanded)
+        : LagonCore.IsCore(item) ? LagonCore.Description(LagonCore.MaskOf(item), expanded) : Description(MaskOf(item), expanded);
 
     /// <summary>
     /// The buffs this Core gives (1 Power, 2 Energy, 4 Defence). They are the item's one unique roll, set when the Core drops.
@@ -292,6 +294,7 @@ internal static class HeorotCore
         internal int Level;
         internal double[] VariantWeights;
         internal VolcanicCore.DropPlan Volcanic;
+        internal LagonCore.DropPlan Lagon;
     }
 
     internal static double[] DefaultVariantChances()
@@ -435,7 +438,7 @@ internal static class HeorotCore
             __state = null;
             try
             {
-                if (!registrar.IsRegistered && !VolcanicCore.IsRegistered) return;
+                if (!registrar.IsRegistered && !VolcanicCore.IsRegistered && !LagonCore.IsRegistered) return;
                 if (!__instance.TryGetActor(out Actor enemy) || enemy.IsNullOrDestroyed() || enemy.isPlayerActor) return;
                 var player = Refs_Manager.player_data;
                 var zone = Refs_Manager.monolith_zone_manager;
@@ -448,13 +451,14 @@ internal static class HeorotCore
                 bool runKnown = run != null && !run.timeline.IsNullOrDestroyed() && run.difficultyIndex >= 0
                     && run.difficultyIndex < run.timeline.difficulties.Count;
                 int level;
-                bool heorotTimeline, volcanoTimeline;
+                bool heorotTimeline, volcanoTimeline, lagonTimeline;
                 if (runKnown)
                 {
                     // A Core only drops from an EMPOWERED monolith boss at level 100 (the level is checked in the rules).
                     level = run.timeline.difficulties[run.difficultyIndex].level;
                     heorotTimeline = run.timelineID == TimelineID.Heorot && run.IsEmpowered;
                     volcanoTimeline = run.timelineID == TimelineID.Volcano && run.IsEmpowered;
+                    lagonTimeline = run.timelineID == TimelineID.Lagon && run.IsEmpowered;
                 }
                 else
                 {
@@ -463,6 +467,7 @@ internal static class HeorotCore
                     level = Core.Volcanic.VolcanicCoreRules.TimelineLevel;
                     heorotTimeline = TestingMode && actorName.IndexOf("Heorot Boss", StringComparison.OrdinalIgnoreCase) >= 0;
                     volcanoTimeline = VolcanicCore.TestingMode && IsShaman(actorName);
+                    lagonTimeline = false;
                     if (heorotNamed || IsShaman(actorName))
                         Main.logger_instance?.Msg("Heorot’s Core: " + actorName + " died with no monolith run to read, so it cannot be shown to be an Empowered level-100 fight"
                             + ((heorotTimeline || volcanoTimeline) ? "; Testing is on, so it counts." : ". Turn on the Core's Testing toggle to allow this for tests."));
@@ -474,6 +479,14 @@ internal static class HeorotCore
                 if (volcanic != null)
                 {
                     __state = new DropContext { Volcanic = volcanic };
+                    return;
+                }
+                // Lagon’s Core, when Lagon falls in an Empowered level-100 monolith.
+                var lagon = LagonCore.EvaluateDeath(enemy, offline, zone.isTimelineBossEncounter,
+                    lagonTimeline, level, text => Main.logger_instance?.Msg(text));
+                if (lagon != null)
+                {
+                    __state = new DropContext { Lagon = lagon };
                     return;
                 }
                 if (droppedThisEncounter || !registrar.IsRegistered) return;
@@ -517,6 +530,14 @@ internal static class HeorotCore
                     var core = VolcanicCore.Build(__state.Volcanic, text => Main.logger_instance?.Msg(text));
                     VolcanicCore.Claim();
                     ModItemDrop.Drop(ground, player, core, __state.Volcanic.Position);
+                    return;
+                }
+                if (__state.Lagon != null)
+                {
+                    if (LagonCore.AlreadyDropped) return;
+                    var core = LagonCore.Build(__state.Lagon, text => Main.logger_instance?.Msg(text));
+                    LagonCore.Claim();
+                    ModItemDrop.Drop(ground, player, core, __state.Lagon.Position);
                     return;
                 }
                 if (droppedThisEncounter) return;
