@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LastEpoch_Hud.Scripts.Core.Items;
 
 namespace LastEpoch_Hud.Scripts.Core.CustomItems;
 
@@ -73,6 +74,17 @@ public static class CustomUniqueSpecs
         IconFallbackUniqueId = 500,
     };
 
+    public static readonly CustomUniqueSpec ShadowMirageEmblem = new()
+    {
+        Name = "Shadow Mirage Emblem",
+        UniqueId = 508,
+        BaseType = EquipmentTypeRules.CharmBaseType,
+        BaseId = 1, // The Intelligence Test Charm keeps subtype 0.
+        AddsBase = true,
+        OverrideLevelRequirement = true,
+        EmbeddedIcon = "shadow_mirage_emblem",
+    };
+
     public static readonly IReadOnlyList<CustomUniqueSpec> All = new[]
     {
         Headhunter,
@@ -80,5 +92,6 @@ public static class CustomUniqueSpecs
         SandsOfSilk,
         EssentiaSanguis,
         Mageblood,
+        ShadowMirageEmblem,
     };
 }

@@ -28,12 +28,8 @@ public static class CustomUniqueLookup
         string name = assetName.Replace('\\', '/');
         for (int i = 0; i < CustomUniqueSpecs.All.Count; i++)
         {
-            if (
-                name.EndsWith(
-                    CustomUniqueSpecs.All[i].IconAsset,
-                    StringComparison.OrdinalIgnoreCase
-                )
-            )
+            string suffix = CustomUniqueSpecs.All[i].IconAsset;
+            if (suffix != null && name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
             {
                 return i;
             }

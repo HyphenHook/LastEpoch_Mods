@@ -56,18 +56,22 @@ internal static partial class Items_AdvancedForgeWindow
     {
         orbViews.Clear();
         int n = AdvancedMaterials.All.Count;
-        float total = n * OrbSize + (n - 1) * 14;
-        float x = CenterX - total / 2;
         Label("Orbs", CenterX - 150, OrbY - 26, 300, 20, 15, Gold, TextAlignmentOptions.Center);
-        foreach (AdvancedMaterial m in AdvancedMaterials.All)
+        for (int index = 0; index < n; index++)
         {
+            AdvancedMaterial m = AdvancedMaterials.All[index];
+            // each row is centred on its own: a short last row sits in the middle
+            int row = index / OrbsPerRow, column = index % OrbsPerRow;
+            int inRow = Math.Min(OrbsPerRow, n - row * OrbsPerRow);
+            float x = CenterX - (inRow * OrbSize + (inRow - 1) * OrbGap) / 2 + column * (OrbSize + OrbGap);
+            float y = OrbY + row * (OrbSize + OrbRowGap);
             int have = AdvancedMaterials.Count(m.Key);
             Image frame = CraftingWidgets.MakeImage(Content, "Orb_" + m.Key, Color.white);
             frame.sprite = OrbArt.Named("orb_slot_empty");
             RectTransform br = frame.rectTransform;
             br.anchorMin = br.anchorMax = new Vector2(0, 1);
             br.pivot = new Vector2(0, 1);
-            br.anchoredPosition = new Vector2(x, -OrbY);
+            br.anchoredPosition = new Vector2(x, -y);
             br.sizeDelta = new Vector2(OrbSize, OrbSize);
             dynamic.Add(frame.gameObject);
 
@@ -103,7 +107,6 @@ internal static partial class Items_AdvancedForgeWindow
             b.transition = Selectable.Transition.None;
             b.onClick.AddListener((UnityEngine.Events.UnityAction)(() => SelectOrb(key)));
             orbViews.Add(new OrbView { Rect = br, Frame = frame, Art = art, Glow = glow, Material = m, Count = have, CountText = count });
-            x += OrbSize + 14;
         }
         if (selectedKey != null && AdvancedMaterials.Count(selectedKey) < 1)
         {
@@ -183,6 +186,7 @@ internal static partial class Items_AdvancedForgeWindow
     {
         AdvancedMaterials.EncapsulationOrb => Items_Encapsulation.WhyNot(item),
         AdvancedMaterials.ReminiscenceOrb => Items_Reminiscence.WhyNot(item),
+        AdvancedMaterials.ObscurityOrb => Items_Reminiscence.ObscurityWhyNot(item),
         AdvancedMaterials.EchoOrb => Items_EchoOrb.WhyNot(item),
         AdvancedMaterials.ReverieOrb => Items_Reminiscence.ReverieRestriction(item),
         AdvancedMaterials.ChaosOrb => Items_ChaosReroll.WhyNot(item),

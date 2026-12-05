@@ -33,13 +33,15 @@ internal static class HeorotCore
         && HeorotCoreRules.IsCoreUnique(item.uniqueID);
 
     /// <summary>Heorot’s Core or Volcanic Shaman’s Core. Naming, tooltips, roll protection and the Eternity Cache treat them alike.</summary>
-    internal static bool IsAnyCore(ItemData item) => IsCore(item) || VolcanicCore.IsCore(item);
+    internal static bool IsAnyCore(ItemData item) => IsCore(item) || VolcanicCore.IsCore(item) || EssenceOfTyranny.IsEssence(item);
 
-    private static string NameOf(ItemData item) => VolcanicCore.IsCore(item) ? Core.Volcanic.VolcanicCoreRules.Name : HeorotCoreRules.Name;
+    private static string NameOf(ItemData item) => EssenceOfTyranny.IsEssence(item) ? EssenceOfTyrannyRules.Name
+        : VolcanicCore.IsCore(item) ? Core.Volcanic.VolcanicCoreRules.Name : HeorotCoreRules.Name;
 
     /// <summary>The unique tooltip text of either Core.</summary>
     private static string DescriptionOf(ItemData item, bool expanded) =>
-        VolcanicCore.IsCore(item) ? VolcanicCore.Description(VolcanicCore.MaskOf(item), expanded) : Description(MaskOf(item), expanded);
+        EssenceOfTyranny.IsEssence(item) ? EssenceOfTyranny.Description(item, expanded)
+        : VolcanicCore.IsCore(item) ? VolcanicCore.Description(VolcanicCore.MaskOf(item), expanded) : Description(MaskOf(item), expanded);
 
     /// <summary>
     /// The buffs this Core gives (1 Power, 2 Energy, 4 Defence). They are the item's one unique roll, set when the Core drops.

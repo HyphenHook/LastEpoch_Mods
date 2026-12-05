@@ -5,7 +5,12 @@ namespace LastEpoch_Hud.Scripts.Mods.Items.Charms;
 /// <summary>The Charm's equipment slot on the inventory panel.</summary>
 internal static class CharmSlotUI
 {
-    private static readonly AccessorySlotView view = new(0, "Charm Equipment Slot", "Charm Item Icon");
+    private static readonly AccessorySlotView view = new(
+        0,
+        "Charm Equipment Slot",
+        "Charm Item Icon",
+        ShadowMirageEmblem.IconFor
+    );
     private static int builtFor = -1;
 
     internal static string Inspect() => AccessoryPanel.Inspect();

@@ -46,6 +46,13 @@ internal static class Items_EchoOrb
     public static string WhyNot(ItemData item)
     {
         if (item.IsNullOrDestroyed()) return "Put an item in the slot first.";
+        // Essence of Tyranny is the one Unique the Echo accepts: it rerolls its line values, never its lines.
+        if (Jewels.EssenceOfTyranny.IsEssence(item))
+        {
+            if (item.corrupted) return CraftProtection.ImmutableMessage;
+            if (item.individualID == 0) return "This item has no persistent identity.";
+            return Jewels.EssenceOfTyranny.RerollableBytes(item).Count == 0 ? "This Essence has no values to reroll." : "";
+        }
         string blocked = CraftProtection.Blocked(item);
         if (blocked.Length != 0) return blocked;
         if (item.individualID == 0) return "This item has no persistent identity.";
@@ -129,9 +136,10 @@ internal static class Items_EchoOrb
         }
         var echoes = new Echoes { Shape = Shape(item), ItemVersion = version };
         bool[] protectedRolls = ProtectedRolls(item);
+        var essenceBytes = Jewels.EssenceOfTyranny.IsEssence(item) ? Jewels.EssenceOfTyranny.RerollableBytes(item) : null;
         while (echoes.Options.Count < 3)
         {
-            var candidate = new Rolls
+            var candidate = essenceBytes != null ? EssenceCandidate(current, essenceBytes) : new Rolls
             {
                 Affixes = RandomRolls(current.Affixes.Length),
                 Implicits = RandomRolls(current.Implicits.Length),
@@ -161,6 +169,21 @@ internal static class Items_EchoOrb
             Main.logger_instance?.Warning("Orb of Echoes: " + ex.Message);
             return null;
         }
+    }
+
+    // Everything stays as it is except the Essence's rerollable value bytes.
+    private static Rolls EssenceCandidate(Rolls current, IReadOnlyList<int> rerollable)
+    {
+        var unique = (byte[])current.Unique.Clone();
+        var fresh = RandomRolls(rerollable.Count);
+        for (int i = 0; i < rerollable.Count; i++)
+            if (rerollable[i] < unique.Length) unique[rerollable[i]] = fresh[i];
+        return new Rolls
+        {
+            Affixes = (byte[])current.Affixes.Clone(),
+            Implicits = (byte[])current.Implicits.Clone(),
+            Unique = unique,
+        };
     }
 
     private static bool[] ProtectedRolls(ItemData item) =>

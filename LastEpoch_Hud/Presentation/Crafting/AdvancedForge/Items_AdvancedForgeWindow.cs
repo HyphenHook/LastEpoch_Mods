@@ -22,11 +22,17 @@ internal static partial class Items_AdvancedForgeWindow
     private const string ButtonName = "AdvancedForgeButton";
     private const string RootName = "AdvancedForgeWindow";
     private const float Left = 48, WinW = 670, OrbSize = 92;
+
+    // Six orbs fit on a row; further orbs (the Orb of Obscurity) start the next row, and the slot moves down with them.
+    private const int OrbsPerRow = 6;
+    private const float OrbGap = 14, OrbRowGap = 12;
+    private static int OrbRows => (AdvancedMaterials.All.Count + OrbsPerRow - 1) / OrbsPerRow;
     private const float FrameW = 190, FrameH = 256; // the whole ornate slot frame
     private const float ItemW = 102, ItemH = 175; // the dark panel inside it, which is the item's box
     private const float ItemCentreFromTop = 0.5f; // the panel's middle, as a share of the frame's height
     private const float ForgeW = 210, ForgeH = 70; // the Forge button
-    private const float OrbY = 100, SlotY = 206;
+    private const float OrbY = 100;
+    private static float SlotY => 206 + (OrbRows - 1) * (OrbSize + OrbRowGap);
     private static float CenterX => Left + WinW / 2;
 
     // ---------------------------------------------------------------- state

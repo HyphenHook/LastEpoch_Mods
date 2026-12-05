@@ -10,6 +10,7 @@ public sealed class CustomUniqueSpecsTests
     [InlineData("Sands of Silk", 502, 1, -1, true, 16, true, 0)]
     [InlineData("Essentia Sanguis", 503, 4, -1, true, 52, true, 0)]
     [InlineData("Mageblood", 505, 2, -1, true, 44, true, 0)]
+    [InlineData("Shadow Mirage Emblem", 508, 43, 1, true, 0, true, 0)]
     public void Spec_HoldsTodaysValues(
         string name,
         int uniqueId,
@@ -43,6 +44,7 @@ public sealed class CustomUniqueSpecsTests
                 CustomUniqueSpecs.SandsOfSilk,
                 CustomUniqueSpecs.EssentiaSanguis,
                 CustomUniqueSpecs.Mageblood,
+                CustomUniqueSpecs.ShadowMirageEmblem,
             },
             CustomUniqueSpecs.All
         );
@@ -57,9 +59,9 @@ public sealed class CustomUniqueSpecsTests
     }
 
     [Fact]
-    public void AddsBase_AllocatesBaseId()
+    public void AddsBase_AllocatesBaseIdExceptForTheFixedCharmSubtype()
     {
-        var adding = CustomUniqueSpecs.All.Where(s => s.AddsBase).ToList();
+        var adding = CustomUniqueSpecs.All.Where(s => s.AddsBase && s != CustomUniqueSpecs.ShadowMirageEmblem);
 
         Assert.All(adding, spec => Assert.Equal(CustomUniqueSpec.AllocateBaseId, spec.BaseId));
     }
@@ -99,7 +101,7 @@ public sealed class CustomUniqueSpecsTests
     [Fact]
     public void IconAssets_AreDistinctAndRooted()
     {
-        var assets = CustomUniqueSpecs.All.Select(s => s.IconAsset).ToList();
+        var assets = CustomUniqueSpecs.All.Where(s => s.EmbeddedIcon == null).Select(s => s.IconAsset).ToList();
 
         Assert.All(assets, asset => Assert.StartsWith("/", asset));
         Assert.Equal(assets.Count, assets.Distinct().Count());
@@ -109,9 +111,10 @@ public sealed class CustomUniqueSpecsTests
     public void IconAssets_NoneEndsWithAnother()
     {
         IEnumerable<(CustomUniqueSpec a, CustomUniqueSpec b)> pairs =
-            CustomUniqueSpecs.All.SelectMany(a =>
-                CustomUniqueSpecs.All.Where(b => a != b).Select(b => (a, b))
-            );
+            from a in CustomUniqueSpecs.All
+            from b in CustomUniqueSpecs.All
+            where a.IconAsset != null && b.IconAsset != null && a != b
+            select (a, b);
 
         Assert.All(
             pairs,
@@ -120,6 +123,13 @@ public sealed class CustomUniqueSpecsTests
                     pair.a.IconAsset.EndsWith(pair.b.IconAsset, StringComparison.OrdinalIgnoreCase)
                 )
         );
+    }
+
+    [Fact]
+    public void ShadowMirageEmblem_UsesEmbeddedArt()
+    {
+        Assert.Equal("shadow_mirage_emblem", CustomUniqueSpecs.ShadowMirageEmblem.EmbeddedIcon);
+        Assert.Null(CustomUniqueSpecs.ShadowMirageEmblem.IconAsset);
     }
 
     [Fact]

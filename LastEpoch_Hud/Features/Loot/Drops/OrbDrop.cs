@@ -22,6 +22,7 @@ internal static class OrbDrop
     private const uint ReverieMarker = 0x0EC0C0E1;
     private const uint ChaosMarker = 0x0EC0C0E2;
     private const uint AttunementMarker = 0x0EC0C0E3;
+    private const uint ObscurityMarker = 0x0EC0C0E4;
 
     private const uint PhysicalMarkerOffset = 16;
     private static (byte Type, ushort Subtype)? eyeType;
@@ -30,7 +31,7 @@ internal static class OrbDrop
     private static double ReminiscenceDropChance => LastEpoch_Hud.Scripts.Core.Tuning.Tunables.Get("OrbDrop.ReminiscenceChance", 0.5);
 
     internal static bool IsPhysical(ItemData item) => !item.IsNullOrDestroyed() && Item.isKey(item.itemType)
-        && item.individualID >= Marker + PhysicalMarkerOffset && item.individualID <= AttunementMarker + PhysicalMarkerOffset;
+        && item.individualID >= Marker + PhysicalMarkerOffset && item.individualID <= ObscurityMarker + PhysicalMarkerOffset;
 
     public static string KeyOf(ItemData item) => item.IsNullOrDestroyed()
         || (!Item.isKey(item.itemType) && item.itemType != Item.runeItemType) ? null
@@ -42,6 +43,7 @@ internal static class OrbDrop
         ReverieMarker => AdvancedMaterials.ReverieOrb,
         ChaosMarker => AdvancedMaterials.ChaosOrb,
         AttunementMarker => AdvancedMaterials.AttunementOrb,
+        ObscurityMarker => AdvancedMaterials.ObscurityOrb,
         _ => null,
     };
 
@@ -118,6 +120,7 @@ internal static class OrbDrop
             AdvancedMaterials.ReverieOrb => ReverieMarker,
             AdvancedMaterials.ChaosOrb => ChaosMarker,
             AdvancedMaterials.AttunementOrb => AttunementMarker,
+            AdvancedMaterials.ObscurityOrb => ObscurityMarker,
             _ => 0u,
         };
         if (marker == 0) return null;
@@ -134,6 +137,7 @@ internal static class OrbDrop
         AdvancedMaterials.ReverieOrb => new Color(0.63f, 0.81f, 1f),
         AdvancedMaterials.ChaosOrb => new Color(1f, 0.36f, 0.27f),
         AdvancedMaterials.AttunementOrb => new Color(0.88f, 0.62f, 1f),
+        AdvancedMaterials.ObscurityOrb => new Color(0.62f, 0.70f, 1f),
         _ => Color.white,
     };
 

@@ -17,6 +17,9 @@ internal static partial class Items_AdvancedForgeWindow
     private const float VeilFadeTime = 0.65f;
     private static float obscuredSandBorn;
     private static Sprite[] chaosEruption;
+    private static Sprite obscurityChain;
+    private const float ObscurityChainTravelTime = 0.30f;
+    private const float ObscurityChainDissolveTime = 0.27f;
     private static readonly List<(Image Image, RectTransform Rect, string Key, float Born, int Index, int Emitted)> orbSeals = new();
 
     private static void ShowObscuredSand(float now, bool fadeIn)
@@ -40,6 +43,7 @@ internal static partial class Items_AdvancedForgeWindow
     {
         AdvancedMaterials.EncapsulationOrb => new Color(0.44f, 0.79f, 1f),
         AdvancedMaterials.ReminiscenceOrb => new Color(0.80f, 0.57f, 0.98f),
+        AdvancedMaterials.ObscurityOrb => new Color(0.62f, 0.70f, 1f),
         AdvancedMaterials.EchoOrb => new Color(0.38f, 1f, 0.87f),
         AdvancedMaterials.ReverieOrb => new Color(1f, 0.93f, 1f),
         AdvancedMaterials.ChaosOrb => new Color(1f, 0.39f, 0.12f),
@@ -49,27 +53,52 @@ internal static partial class Items_AdvancedForgeWindow
 
     private static void StartOrbSeal(string key, float delay = 0f)
     {
-        string spriteName = key switch
+        Sprite sprite = key switch
         {
-            AdvancedMaterials.EncapsulationOrb => "orb_chain_kunai",
-            AdvancedMaterials.ReminiscenceOrb => "orb_memory_sand",
-            AdvancedMaterials.ChaosOrb => "orb_chaos_eruption_sheet",
-            _ => "ring_violet",
+            AdvancedMaterials.EncapsulationOrb => OrbArt.Named("orb_chain_kunai"),
+            AdvancedMaterials.ObscurityOrb => ObscurityChainSprite(),
+            AdvancedMaterials.ReminiscenceOrb => OrbArt.Named("orb_memory_sand"),
+            AdvancedMaterials.ChaosOrb => (chaosEruption ??= OrbArt.Sheet("orb_chaos_eruption_sheet", 4, 4))[0],
+            _ => OrbArt.Named("ring_violet"),
         };
-        Sprite sprite = key == AdvancedMaterials.ChaosOrb
-            ? (chaosEruption ??= OrbArt.Sheet(spriteName, 4, 4))[0]
-            : OrbArt.Named(spriteName);
         if (sprite == null) return;
 
-        int layers = key == AdvancedMaterials.ChaosOrb ? 1 : key == AdvancedMaterials.EncapsulationOrb ? 2 : 3;
+        int layers = key switch
+        {
+            AdvancedMaterials.ChaosOrb => 1,
+            AdvancedMaterials.EncapsulationOrb or AdvancedMaterials.ObscurityOrb => 2,
+            _ => 3,
+        };
+        float stagger = key == AdvancedMaterials.ObscurityOrb ? 0f : 0.044f;
         for (int i = 0; i < layers; i++)
         {
             Image image = CentredImage("OrbImpactSeal", sprite, 100f, 100f, out RectTransform rect, glow: key == AdvancedMaterials.ReverieOrb);
             image.color = Color.clear;
             if (key == AdvancedMaterials.ReminiscenceOrb) image.preserveAspect = false;
+            if (key == AdvancedMaterials.ObscurityOrb)
+            {
+                image.preserveAspect = false;
+                image.type = Image.Type.Filled;
+                image.fillMethod = Image.FillMethod.Horizontal;
+                image.fillOrigin = (int)Image.OriginHorizontal.Right;
+            }
             rect.anchoredPosition = SlotCentre;
-            orbSeals.Add((image, rect, key, Time.unscaledTime + delay + i * 0.044f, i, 0));
+            orbSeals.Add((image, rect, key, Time.unscaledTime + delay + i * stagger, i, 0));
         }
+    }
+
+    private static Sprite ObscurityChainSprite()
+    {
+        if (obscurityChain != null) return obscurityChain;
+        Sprite source = OrbArt.GreyNamed("orb_chain_kunai");
+        if (source == null) return null;
+
+        // Take only the links and cut through the last link to leave an open end.
+        Rect bounds = source.rect;
+        var links = new Rect(bounds.width * 0.22f, bounds.height * 0.41f, bounds.width * 0.445f, bounds.height * 0.18f);
+        obscurityChain = Sprite.Create(source.texture, links, new Vector2(0.5f, 0.5f), source.pixelsPerUnit);
+        obscurityChain.hideFlags = HideFlags.HideAndDontSave;
+        return obscurityChain;
     }
 
     private const float ChainTravelEnd = 0.51f;
@@ -138,6 +167,7 @@ internal static partial class Items_AdvancedForgeWindow
             float duration = seal.Key switch
             {
                 AdvancedMaterials.ReminiscenceOrb => 1.32f,
+                AdvancedMaterials.ObscurityOrb => ObscurityChainTravelTime + ObscurityChainDissolveTime,
                 AdvancedMaterials.ChaosOrb => 1.08f,
                 _ => 0.94f,
             };
@@ -168,6 +198,22 @@ internal static partial class Items_AdvancedForgeWindow
                 seal.Rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(chain.y, chain.x) * Mathf.Rad2Deg);
                 seal.Emitted = EmitChainSparks(top, bottom, travel, seal.Emitted, seal.Index);
                 orbSeals[i] = seal;
+            }
+            else if (seal.Key == AdvancedMaterials.ObscurityOrb)
+            {
+                float side = seal.Index == 0 ? -1f : 1f;
+                Vector2 origin = OrbPoint + new Vector2(side * 30f, 8f);
+                Vector2 contact = SlotCentre + new Vector2(side * 8f, 4f);
+                float travel = Mathf.Clamp01(elapsed / ObscurityChainTravelTime);
+                float reach = Mathf.Lerp(0.15f, 1f, Ease(travel));
+                float dissolve = Ease(Mathf.InverseLerp(ObscurityChainTravelTime, duration, elapsed));
+                Vector2 tip = Vector2.Lerp(origin, contact, reach);
+                Vector2 chain = contact - origin;
+                seal.Rect.anchoredPosition = tip - chain * 0.5f;
+                seal.Rect.sizeDelta = new Vector2(chain.magnitude, 15f);
+                seal.Rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(chain.y, chain.x) * Mathf.Rad2Deg);
+                seal.Image.fillAmount = reach * (1f - dissolve);
+                alpha = Mathf.InverseLerp(0f, 0.07f, elapsed) * (1f - dissolve);
             }
             else if (seal.Key == AdvancedMaterials.ChaosOrb)
             {

@@ -17,15 +17,7 @@ internal static partial class Items_AdvancedForgeWindow
 
     private static void SpawnOrbFragments(float now)
     {
-        string asset = pendingKey switch
-        {
-            AdvancedMaterials.ReminiscenceOrb => "orb_reminiscence",
-            AdvancedMaterials.ReverieOrb => "orb_reverie",
-            AdvancedMaterials.ChaosOrb => "orb_chaos",
-            AdvancedMaterials.AttunementOrb => "orb_attunement",
-            _ => "orb_encapsulation",
-        };
-        Sprite[] pieces = OrbArt.Sheet(asset, 3, 3);
+        Sprite[] pieces = OrbArt.Sheet(OrbArt.OrbAssetName(pendingKey), 3, 3);
         const float tile = 104f / 3f;
         for (int i = 0; i < pieces.Length; i++)
         {
@@ -81,6 +73,10 @@ internal static partial class Items_AdvancedForgeWindow
             return;
         }
         SpawnOrbFragments(now);
+        if (pendingKey == AdvancedMaterials.ObscurityOrb)
+        {
+            StartOrbSeal(pendingKey, animStart + ShatterAt - now);
+        }
         bloom = CentredImage("Bloom", OrbArt.Named("glow_violet"), 260f, 260f, out bloomRect, glow: true);
         bloomRect.anchoredPosition = OrbPoint;
         ringFx = CentredImage("Ring", OrbArt.Named("ring_violet"), 230f, 230f, out ringRect, glow: true);

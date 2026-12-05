@@ -10,6 +10,7 @@ public sealed class CustomUniqueLookupTests
     [InlineData(502)]
     [InlineData(503)]
     [InlineData(505)]
+    [InlineData(508)]
     public void IndexOf_CustomId_ReturnsItsSpec(int uniqueId)
     {
         int index = CustomUniqueLookup.IndexOf(uniqueId);
@@ -54,6 +55,7 @@ public sealed class CustomUniqueLookupTests
     [InlineData("assets/headhunter/prefab/screen.png")]
     [InlineData("assets/headhunter/hh_buffs.json")]
     [InlineData("assets/x/notmjolner.png")]
+    [InlineData("assets/x/shadow_mirage_emblem.png")]
     [InlineData("")]
     [InlineData(null)]
     public void IconIndexOf_OtherAsset_ReturnsMinusOne(string assetName)

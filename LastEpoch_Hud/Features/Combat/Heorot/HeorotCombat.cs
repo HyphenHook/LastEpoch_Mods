@@ -113,7 +113,7 @@ internal static class HeorotCombat
         private static void Postfix(DamageStatsHolder.BaseDamageStats __0, AT __1, Stats __2,
             StatList __3, float __4, float __5, DamageType __6, DamageStats __result)
         {
-            if (rebuilding || __0 == null || __2.IsNullOrDestroyed() || __result == null
+            if (rebuilding || TyrannyConversion.Probing || __0 == null || __2.IsNullOrDestroyed() || __result == null
                 || __result.damage == null || __result.damage.Length <= ColdIndex) return;
             var owner = __2.TryCast<BaseStats>()?.actor;
             if (!HeorotBuffs.IsActive(owner, HeorotBuffKind.Power)) return;

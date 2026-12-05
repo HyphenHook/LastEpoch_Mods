@@ -31,6 +31,7 @@ internal static class AdvancedMaterials
     public const string EchoOrb = "EchoOrb";
     public const string ReminiscenceOrb = "ReminiscenceOrb";
     public const string EncapsulationOrb = "EncapsulationOrb";
+    public const string ObscurityOrb = "ObscurityOrb";
 
     public static readonly List<AdvancedMaterial> All = new()
     {
@@ -57,6 +58,20 @@ internal static class AdvancedMaterials
             Flavour = "What was forgotten leaves a thread.",
             Tint = new Color(0.62f, 0.39f, 0.96f),
             Glow = new Color(1f, 0.78f, 0.38f),
+        },
+        new AdvancedMaterial
+        {
+            Key = ObscurityOrb,
+            Name = "Orb of Obscurity",
+            Description = "Adds an Obscured Memory to an empty affix slot; no affix is removed. Unveil the memory at the "
+                + "Advanced Forge and choose the new affix. Its tier is random, from T1 up to the item's highest affix tier.",
+            Effect = "Adds an Obscured Memory to a free slot, then offers up to four memories",
+            Rules = new[] { "Item needs a free affix slot (at most 4 affixes, 2 prefixes and 2 suffixes)",
+                "The kept affix is Reminded: remove it before using another memory orb",
+                "Cannot be used on Legendary, Unique, Set, or Corrupted items" },
+            Flavour = "Not every memory was lost. Some were never made.",
+            Tint = new Color(0.36f, 0.40f, 0.70f),
+            Glow = new Color(0.62f, 0.70f, 1f),
         },
         new AdvancedMaterial
         {

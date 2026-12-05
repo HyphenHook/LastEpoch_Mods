@@ -175,7 +175,7 @@ public sealed class CustomUniqueRegistrar
             subTypeForIM = 0,
             baseType = spec.BaseType,
             subTypes = SubTypes(),
-            mods = CustomItemAffixLists.Mods(_definition.Mods),
+            mods = AllMods(),
             loreText = CustomItemLocalization.Text(CustomItemKeys.UniqueLore(spec.UniqueId)),
             tooltipEntries = CustomItemAffixLists.TooltipEntries(_definition.TooltipEntries()),
             oldSubTypeID = 0,
@@ -183,6 +183,24 @@ public sealed class CustomUniqueRegistrar
         };
         AddDescription(entry);
         return entry;
+    }
+
+    private Il2CppSystem.Collections.Generic.List<UniqueItemMod> AllMods()
+    {
+        var mods = CustomItemAffixLists.Mods(_definition.Mods ?? Array.Empty<Core.CustomItems.Affixes.CustomUniqueMod>());
+        var native = _definition.NativeMods?.Invoke();
+        if (native != null)
+        {
+            foreach (UniqueItemMod mod in native)
+            {
+                if (mod != null)
+                {
+                    mods.Add(mod);
+                }
+            }
+        }
+
+        return mods;
     }
 
     private void AddDescription(UniqueList.Entry entry)

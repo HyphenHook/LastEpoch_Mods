@@ -140,6 +140,7 @@ internal static class AccessoryStore
     internal static void RefreshStats(BaseStats stats)
     {
         CharmEquipment.Refresh(stats);
+        ShadowMirageEmblem.Refresh(stats);
         JewelEquipment.Refresh(stats);
     }
 

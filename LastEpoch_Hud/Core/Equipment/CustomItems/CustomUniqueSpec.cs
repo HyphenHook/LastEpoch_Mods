@@ -18,6 +18,9 @@ public sealed class CustomUniqueSpec
     /// <summary>Lowercase '/'-path suffix of the icon in the HUD bundle.</summary>
     public string IconAsset { get; init; }
 
+    /// <summary>Name of an icon PNG embedded in the mod's generated art.</summary>
+    public string EmbeddedIcon { get; init; }
+
     /// <summary>Unique whose icon shows while this item's own icon is missing; 0 = none.</summary>
     public ushort IconFallbackUniqueId { get; init; }
 

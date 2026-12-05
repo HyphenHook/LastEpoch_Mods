@@ -29,7 +29,7 @@ internal sealed class AccessorySlotView
     private long iconFor;
 
     /// <param name="index">The slot's place in the accessory store (0 Charm, 1 to 3 Jewels).</param>
-    /// <param name="customIcon">Draws the item itself; null shows the game's own inventory icon.</param>
+    /// <param name="customIcon">Returns a custom sprite when available, with the game's inventory icon as fallback.</param>
     /// <param name="emptySilhouette">A faint picture shown while the slot is empty; null shows none.</param>
     internal AccessorySlotView(int index, string slotName, string iconName,
         Func<ItemDataUnpacked, Sprite> customIcon = null, Func<Sprite> emptySilhouette = null)
@@ -117,7 +117,8 @@ internal sealed class AccessorySlotView
         if (slot == null) return;
         if (empty != null) empty.enabled = item == null;
         icon.enabled = item != null;
-        if (customIcon != null || item == null)
+        Sprite sprite = item == null ? null : customIcon?.Invoke(item);
+        if (sprite != null || item == null)
         {
             iconLoad?.Dispose();
             iconLoad = null;
@@ -130,8 +131,7 @@ internal sealed class AccessorySlotView
             SoftRef<Sprite> soft = item.GetItemSpriteFromData(ItemUIContext.Default);
             iconLoad = soft == null || !soft ? null : SoftRefExtensions.CreateLoadRef(soft, "LastEpoch_Hud", 0);
         }
-        icon.sprite = item != null && customIcon != null ? customIcon(item)
-            : iconLoad != null && iconLoad.Status == AssetStatus.Loaded ? iconLoad.AssetOrNull : null;
+        icon.sprite = sprite ?? (iconLoad != null && iconLoad.Status == AssetStatus.Loaded ? iconLoad.AssetOrNull : null);
         slot.color = hovered == this ? new Color(1f, 0.91f, 0.72f) : Color.white;
         if (hovered != this || item == shown) return;
         CloseTooltip();

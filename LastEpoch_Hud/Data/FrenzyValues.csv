@@ -1,0 +1,11 @@
+# Frenzy Charges and Shadow Mirage Emblem. Embedded at compile time; edit here and rebuild.
+# Speeds and damage are fractions per charge (0.12 = 12%). The buff text says "per stack" and is not calculated.
+Name,Value,Note
+MaxCharges,3,Most Frenzy Charges at once
+Duration,6,Seconds after the last gained charge until every charge is lost
+AttackSpeedPerStack,0.12,Increased Attack Speed per charge
+CastSpeedPerStack,0.12,Increased Cast Speed per charge
+ThrowingAttackSpeedPerStack,0.12,Increased Throwing Attack Speed per charge
+MovementSpeedPerStack,0.06,Increased Movement Speed per charge
+MoreDamagePerStack,0.04,More Damage per charge
+ShadowMirageCooldownMultiplier,3,Shadow Mirage Emblem: Lethal Mirage's cooldown is this many times as long (3 = 200% longer)

@@ -55,6 +55,7 @@ internal static class CharmEquipment
     internal static void Tick()
     {
         if (CharmBaseType.Registered) registrar.Update();
+        ShadowMirageEmblem.Tick();
     }
 
     /// <summary>A Charm saved before it had its own base type was a relic or ring; turn it into a Charm.</summary>
@@ -86,7 +87,7 @@ internal static class CharmEquipment
         appliedCount = 0;
         if (target.IsNullOrDestroyed()) return;
         appliedTo = target;
-        if (charm != null && IsCharm(charm))
+        if (charm != null && IsCharm(charm) && charm.uniqueID == TestUniqueId)
         {
             target.AddStatModifier(SP.Intelligence, TestIntelligence, BaseStats.ModType.ADDED, (AT)0, 0, 0);
             appliedCount = 1;

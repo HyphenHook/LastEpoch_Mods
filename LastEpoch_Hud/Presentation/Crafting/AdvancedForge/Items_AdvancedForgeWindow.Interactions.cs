@@ -125,6 +125,10 @@ internal static partial class Items_AdvancedForgeWindow
         {
             ok = Items_Reminiscence.UseOn(item, out message);
         }
+        else if (pendingKey == AdvancedMaterials.ObscurityOrb)
+        {
+            ok = Items_Reminiscence.UseObscurity(item, out message);
+        }
         else if (pendingKey == AdvancedMaterials.ChaosOrb)
         {
             ok = Items_ChaosReroll.UseOn(item, out message);
@@ -135,10 +139,11 @@ internal static partial class Items_AdvancedForgeWindow
         {
             selectedKey = null; // that was the last one
         }
-        if (ok) StartOrbSeal(pendingKey);
+        // Obscurity's chains are released at shatter and reach the item as the memory sand starts.
+        if (ok) StartOrbSeal(pendingKey == AdvancedMaterials.ObscurityOrb ? AdvancedMaterials.ReminiscenceOrb : pendingKey);
         dirty = false; // the window is rebuilt when the effect is done, so the item is not redrawn in the middle of it
         if (pendingKey == AdvancedMaterials.EncapsulationOrb) return;
-        if (ok && pendingKey == AdvancedMaterials.ReminiscenceOrb)
+        if (ok && (pendingKey == AdvancedMaterials.ReminiscenceOrb || pendingKey == AdvancedMaterials.ObscurityOrb))
         {
             ShowObscuredSand(now, fadeIn: true);
             return;

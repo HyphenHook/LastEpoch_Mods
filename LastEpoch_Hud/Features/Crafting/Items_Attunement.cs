@@ -55,7 +55,9 @@ internal static class Items_Attunement
         bool implicits = !unpacked.IsNullOrDestroyed() && unpacked.Implicits != null && unpacked.Implicits.Count > 0;
         var unique = item.isUniqueOrLegendary() ? UniqueList.getUnique(item.uniqueID) : null;
         bool uniqueMods = unique?.mods != null && unique.mods.Count > 0;
-        return affixes || implicits || uniqueMods ? "" : "This item has no eligible numeric stats to attune.";
+        // Essence of Tyranny has no game mods: its ranged line values are what Attunement rerolls and scales.
+        bool essence = Jewels.EssenceOfTyranny.RerollableBytes(item).Count > 0;
+        return affixes || implicits || uniqueMods || essence ? "" : "This item has no eligible numeric stats to attune.";
     }
 
     private static byte[] Read(Il2CppStructArray<byte> rolls) =>
@@ -80,8 +82,14 @@ internal static class Items_Attunement
         var implicits = (byte[])oldImplicits.Clone();
         var unique = (byte[])oldUnique.Clone();
         Random.NextBytes(implicits);
-        // A Core (Heorot's or Volcanic Shaman's) keeps its buff roll: Attunement never changes it.
-        if (!LastEpoch_Hud.Scripts.Mods.Items.Jewels.HeorotCore.IsAnyCore(item)) Random.NextBytes(unique);
+        // A Core (Heorot's or Volcanic Shaman's) keeps its buff roll: Attunement never changes it. An Essence of Tyranny
+        // keeps its lines and rerolls only the values of its ranged lines.
+        if (Jewels.EssenceOfTyranny.IsEssence(item))
+        {
+            foreach (int index in Jewels.EssenceOfTyranny.RerollableBytes(item))
+                if (index < unique.Length) unique[index] = (byte)Random.Next(256);
+        }
+        else if (!LastEpoch_Hud.Scripts.Mods.Items.Jewels.HeorotCore.IsAnyCore(item)) Random.NextBytes(unique);
         double factor = AttunementState.RollMultiplier(Random.Next(AttunementState.MaxRoll + 1));
         var next = new AttunementState
         {

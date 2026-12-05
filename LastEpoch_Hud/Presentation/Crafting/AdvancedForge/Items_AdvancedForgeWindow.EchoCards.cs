@@ -111,6 +111,9 @@ internal static partial class Items_AdvancedForgeWindow
 
     private static string EchoRollSummary(Items_EchoOrb.Rolls rolls)
     {
+        // An Essence of Tyranny shows its rerolled lines in words, not percentages of a range.
+        if (Jewels.EssenceOfTyranny.IsEssence(item))
+            return Jewels.EssenceOfTyranny.EchoSummary(rolls.Unique);
         var lines = new List<string>();
         void Add(string name, byte[] values)
         {

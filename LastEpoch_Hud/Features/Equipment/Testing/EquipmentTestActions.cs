@@ -13,5 +13,9 @@ internal sealed class EquipmentTestActions : ITestActionProvider
         yield return new TestAction("GiveExaltedJewels", "Give four Exalted Jewel subtypes (2 LP)", () => JewelItems.GiveSet(true));
         yield return new TestAction("GiveTestCharm", "Give Intelligence Test Charm", CharmEquipment.GiveTestCharm);
         yield return new TestAction("DropTestCharm", "Drop Intelligence Test Charm at my feet", CharmEquipment.DropTestCharm);
+        yield return new TestAction("GiveShadowMirageEmblem", "Give Shadow Mirage Emblem", ShadowMirageEmblem.GiveTest);
+        yield return new TestAction("DropShadowMirageEmblem", "Drop Shadow Mirage Emblem at my feet", ShadowMirageEmblem.DropTest);
+        yield return new TestAction("GiveEssenceOfTyranny", "Give Essence of Tyranny (three random lines)", EssenceOfTyranny.GiveTest);
+        yield return new TestAction("GiveFrenzyCharge", "Give a Frenzy Charge", Scripts.Mods.Character.Frenzy.FrenzyCharges.GiveTest);
     }
 }

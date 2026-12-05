@@ -135,7 +135,7 @@ internal static class VolcanicBuffs
                 ailment.id = Id(kind);
                 ailment.displayName = names[i];
                 ailment.instanceName = "Volcanic_" + kind;
-                ailment.description = descriptions[i];
+                ailment.description = Core.Heorot.BuffHoverText.Description(descriptions[i]); // hover: no numbers
                 // Reference unit only. Applications supply their own duration (a worn Core applies it without end).
                 ailment.duration = 1f;
                 ailment.maxInstances = 1;

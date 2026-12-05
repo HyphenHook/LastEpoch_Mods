@@ -224,6 +224,100 @@ internal static class Items_Reminiscence
         message = "Obscured Memory created. Unveil it to choose a replacement.";
         return true;
     }
+    // ---------------------------------------------------------------- Orb of Obscurity: a memory in an empty slot
+
+    private static bool IsOrdinary(ItemAffix affix) =>
+        affix != null && !affix.IsSealed && !affix.IsSealedPrimordial && !affix.IsSealedCorrupted
+        && (affix.affixType == AffixList.AffixType.PREFIX || affix.affixType == AffixList.AffixType.SUFFIX);
+
+    private static (bool Prefix, bool Suffix) ObscurityRoom(ItemData item)
+    {
+        var ordinary = item.affixes.ToArray().Where(IsOrdinary).ToList();
+        int prefixes = ordinary.Count(a => a.affixType == AffixList.AffixType.PREFIX);
+        return ObscurityRules.Room(prefixes, ordinary.Count - prefixes, item.itemType == Core.Items.EquipmentTypeRules.JewelBaseType);
+    }
+
+    public static string ObscurityWhyNot(ItemData item)
+    {
+        string equipment = CraftProtection.EquipmentRestriction(item);
+        if (equipment.Length != 0) return equipment;
+        if (item.isUniqueSetOrLegendary() || item.corrupted) return "Requires a non-Unique, non-Set, non-Legendary, uncorrupted item.";
+        if (ObscuredOf(item) != null) return "Unveil the Obscured Memory before using another orb.";
+        if (item.individualID == 0) return "The item has no persistent identity.";
+        if (item.affixes == null) return "The item's affix data is unavailable.";
+        if (RemindedOf(item) != null) return "Remove the Reminded affix before using another memory orb.";
+        var room = ObscurityRoom(item);
+        return room.Prefix || room.Suffix ? "" : "The item needs a free affix slot (at most 4 affixes, 2 prefixes and 2 suffixes).";
+    }
+
+    /// <summary>
+    /// A memory for a free slot: one random side with room, a random tier from T1 up to the item's highest affix tier,
+    /// and up to four affixes that fit. Null when nothing fits.
+    /// </summary>
+    internal static ObscuredMemory PlanObscurity(ItemData item, Random random)
+    {
+        var existing = item.affixes.ToArray().Where(a => a != null).ToList();
+        var ordinary = existing.Where(IsOrdinary).ToList();
+        var room = ObscurityRoom(item);
+        var sides = new List<AffixList.AffixType>();
+        if (room.Prefix) sides.Add(AffixList.AffixType.PREFIX);
+        if (room.Suffix) sides.Add(AffixList.AffixType.SUFFIX);
+        byte tier = ObscurityRules.RollTier(ordinary.Count == 0 ? 0 : ordinary.Max(a => a.affixTier + 1), random);
+        var ids = existing.Select(a => (int)a.affixId).ToHashSet();
+        var legal = new ForceDropLegalAffixes(item.itemType, item.subType, item.rarity, ids);
+        var pool = BazaarCustomItems.Pool(item.itemType, item.subType, false, false);
+        foreach (var side in sides.OrderBy(_ => random.Next()))
+        {
+            var candidates = pool.Where(a => a != null && a.type == side
+                && a.specialAffixType == AffixList.SpecialAffixType.Standard && !ids.Contains(a.affixId)
+                && ObscuredMemory.SupportsTier(tier, JewelAffixes.MinimumTier(a.affixId), ForceDropCatalog.MaximumTier(a))
+                && legal.OrdinaryReason(a, false, false).Length == 0).ToList();
+            if (candidates.Count == 0) continue;
+            var memory = new ObscuredMemory
+            {
+                Tier = tier,
+                AffixType = (int)side,
+                OriginalAffixId = null, // nothing was removed
+                Choices = RollChoices(candidates, random: random),
+            };
+            if (memory.Choices.Count > 0) return memory;
+        }
+        return null;
+    }
+
+    public static bool UseObscurity(ItemData item, out string message)
+    {
+        message = ObscurityWhyNot(item);
+        if (message.Length != 0) return false;
+        ObscuredMemory memory = PlanObscurity(item, Rng);
+        if (memory == null)
+        {
+            message = "No affix can be added to this item.";
+            return false;
+        }
+        if (!AdvancedMaterials.TryTake(AdvancedMaterials.ObscurityOrb))
+        {
+            message = "You have no Orbs of Obscurity.";
+            return false;
+        }
+        uint id = item.individualID;
+        Pending.Add(id, memory);
+        try
+        {
+            SavePending();
+        }
+        catch (Exception ex)
+        {
+            Pending.Remove(id);
+            AdvancedMaterials.Add(AdvancedMaterials.ObscurityOrb, 1);
+            message = "The Obscured Memory could not be created.";
+            Main.logger_instance?.Warning("Orb of Obscurity: " + ex.Message);
+            return false;
+        }
+        message = "Obscured Memory added. Unveil it to choose the new affix.";
+        return true;
+    }
+
     private static List<MemoryChoice> RollChoices(List<AffixList.Affix> pool, List<MemoryChoice> previous = null, Random random = null)
     {
         random ??= Rng;

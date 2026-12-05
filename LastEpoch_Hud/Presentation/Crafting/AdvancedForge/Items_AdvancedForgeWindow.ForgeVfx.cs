@@ -23,9 +23,15 @@ internal static partial class Items_AdvancedForgeWindow
     private static Vector2 shakeBase;
     private const float OrbFlyEnd = 0.45f, VfxStart = 0.20f, ShatterAt = 0.80f;
     private const float ImpactAt = 0.98f;
+    private const float ObscurityImpactAt = ShatterAt + ObscurityChainTravelTime;
 
-    private static float EndAt => pendingKey == AdvancedMaterials.EchoOrb
-        ? Mathf.Max(2.85f, echoRevealEndsAt - animStart) : pendingKey == AdvancedMaterials.AttunementOrb ? 3.65f : 2.48f;
+    private static float EndAt => pendingKey switch
+    {
+        AdvancedMaterials.EchoOrb => Mathf.Max(2.85f, echoRevealEndsAt - animStart),
+        AdvancedMaterials.AttunementOrb => 3.65f,
+        AdvancedMaterials.ObscurityOrb => 2.48f + (ObscurityImpactAt - ImpactAt),
+        _ => 2.48f,
+    };
 
     private static GameObject orbFx;
     private static Image orbFxImage, backGlow, bloom, ringFx;
@@ -112,6 +118,7 @@ internal static partial class Items_AdvancedForgeWindow
 
     private static void StartForgeFx(string key)
     {
+        if (key == AdvancedMaterials.ObscurityOrb) ObscurityChainSprite();
         animating = true;
         applied = false;
         shatterDone = false;
@@ -199,7 +206,8 @@ internal static partial class Items_AdvancedForgeWindow
             shatterDone = true;
             ShatterBurst(now);
         }
-        if (!applied && t >= ImpactAt)
+        float impactAt = pendingKey == AdvancedMaterials.ObscurityOrb ? ObscurityImpactAt : ImpactAt;
+        if (!applied && t >= impactAt)
         {
             applied = true;
             Impact(now);
@@ -225,7 +233,7 @@ internal static partial class Items_AdvancedForgeWindow
         if (slotRect != null)
         {
             Vector2 shake = Vector2.zero;
-            float atBreak = t - ShatterAt, atMerge = t - ImpactAt;
+            float atBreak = t - ShatterAt, atMerge = t - impactAt;
             if (atBreak >= 0 && atBreak < 0.12f)
             {
                 shake = new Vector2(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f)) * 2.5f;

@@ -44,6 +44,13 @@ internal static class Items_AttunementStats
         return true;
     }
 
+    /// <summary>Attunement's multiplier for an Essence of Tyranny's ranged lines, while its stored rolls are the attuned ones.</summary>
+    internal static double EssenceFactor(ItemData item)
+    {
+        var state = Items_Attunement.StateOf(item);
+        return state != null && state.UniqueId == item.uniqueID && Matches(state.Unique, item.uniqueRolls) ? state.Multiplier : 1;
+    }
+
     internal static double ImplicitFactor(ItemData item)
     {
         if (suppress) return 1;

@@ -1,12 +1,13 @@
 using System;
 using Il2CppInterop.Runtime;
 using LastEpoch_Hud.Scripts.Core.CustomItems;
+using LastEpoch_Hud.Scripts.Mods.Items.Crafting;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace LastEpoch_Hud.Scripts.Mods.Items.CustomItems;
 
-/// <summary>Icons of the custom uniques, loaded once from the HUD bundle.</summary>
+/// <summary>Icons of the custom uniques from the HUD bundle and embedded art.</summary>
 public static class CustomItemIcons
 {
     private static readonly Sprite[] _sprites = new Sprite[CustomUniqueSpecs.All.Count];
@@ -29,6 +30,11 @@ public static class CustomItemIcons
     /// <summary>The item's icon, reloaded when Unity unloaded it; null when unavailable.</summary>
     public static Sprite Get(int index)
     {
+        if (CustomUniqueSpecs.All[index].EmbeddedIcon is string embeddedIcon)
+        {
+            return OrbArt.Named(embeddedIcon);
+        }
+
         if (IsUnloaded(index))
         {
             Reload(index);
@@ -98,6 +104,11 @@ public static class CustomItemIcons
 
         for (int i = 0; i < _sprites.Length; i++)
         {
+            if (CustomUniqueSpecs.All[i].EmbeddedIcon != null)
+            {
+                continue;
+            }
+
             LoadFallback(i);
             LogUnavailable(i);
         }

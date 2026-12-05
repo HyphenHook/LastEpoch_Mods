@@ -7,27 +7,25 @@ using UnityEngine;
 namespace LastEpoch_Hud.Scripts.Mods.Items.Crafting;
 
 /// <summary>
-/// The art of the advanced crafting materials. The images are drawn by <c>scripts/Generate-OrbArt.py</c> and built into
-/// the mod; they are read once and kept alive, because Unity throws away textures nobody in the game refers to.
+/// The art of the advanced crafting materials, embedded in the mod and kept alive across scene changes.
 /// </summary>
 internal static class OrbArt
 {
     private static readonly Dictionary<string, Sprite> Cache = new();
 
     /// <summary>The orb's sprite. The colours are unused now that the image is drawn ahead of time.</summary>
-    public static Sprite Get(string key, Color core, Color glow)
+    public static Sprite Get(string key, Color core, Color glow) => Load(OrbAssetName(key));
+
+    internal static string OrbAssetName(string key) => key switch
     {
-        string resource = key switch
-        {
-            AdvancedMaterials.AttunementOrb => "orb_attunement",
-            AdvancedMaterials.ReminiscenceOrb => "orb_reminiscence",
-            AdvancedMaterials.EchoOrb => "orb_echo",
-            AdvancedMaterials.ReverieOrb => "orb_reverie",
-            AdvancedMaterials.ChaosOrb => "orb_chaos",
-            _ => "orb_encapsulation",
-        };
-        return Load(resource);
-    }
+        AdvancedMaterials.AttunementOrb => "orb_attunement",
+        AdvancedMaterials.ReminiscenceOrb => "orb_reminiscence",
+        AdvancedMaterials.ObscurityOrb => "orb_obscurity",
+        AdvancedMaterials.EchoOrb => "orb_echo",
+        AdvancedMaterials.ReverieOrb => "orb_reverie",
+        AdvancedMaterials.ChaosOrb => "orb_chaos",
+        _ => "orb_encapsulation",
+    };
 
     /// <summary>A named image of the mod: orb_slot_empty, forge_slot_frame, forge_button_frame, glow_violet and so on.</summary>
     public static Sprite Named(string name) => Load(name);

@@ -23,6 +23,12 @@ public sealed class CustomUniqueDefinition
     public IReadOnlyList<CustomBaseImplicit> Implicits { get; init; }
     public IReadOnlyList<CustomUniqueMod> Mods { get; init; }
 
+    /// <summary>
+    /// Game mods appended after <see cref="Mods" />, read once at registration (for example a copy of another unique's
+    /// mod). Null or empty adds none.
+    /// </summary>
+    public Func<IReadOnlyList<Il2Cpp.UniqueItemMod>> NativeMods { get; init; }
+
     /// <summary>Read at registration, so a save setting can pick the entries.</summary>
     public Func<IReadOnlyList<byte>> TooltipEntries { get; init; }
 }

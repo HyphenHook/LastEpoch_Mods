@@ -4,6 +4,7 @@ using System.Linq;
 using HarmonyLib;
 using Il2Cpp;
 using Il2CppLE.UI.Tooltips;
+using LastEpoch_Hud.Presentation.Overlays;
 using LastEpoch_Hud.Scripts.Core.Heorot;
 using LastEpoch_Hud.Scripts.Mods.Items.Crafting;
 using UnityEngine;
@@ -177,7 +178,7 @@ internal static class HeorotBuffs
                 ailment.id = Id(kind);
                 ailment.displayName = names[i];
                 ailment.instanceName = "Heorot_" + kind;
-                ailment.description = descriptions[i];
+                ailment.description = Core.Heorot.BuffHoverText.Description(descriptions[i]); // hover: no numbers
                 // Reference unit only. Applications must supply their own duration;
                 // the final gameplay duration and acquisition source are undecided.
                 ailment.duration = 1f;
@@ -286,11 +287,16 @@ internal static class HeorotBuffs
         {
             if (!TryKind((int)__instance.id, out var kind))
             {
+                if (Frenzy.FrenzyCharges.TryDescription(__instance, out string frenzy))
+                {
+                    __result = frenzy;
+                    return false;
+                }
                 if (!Volcanic.VolcanicBuffs.TryDescription(__instance, out string volcanic)) return true;
-                __result = volcanic;
+                __result = Core.Heorot.BuffHoverText.Description(volcanic);
                 return false;
             }
-            __result = descriptions[(int)kind];
+            __result = Core.Heorot.BuffHoverText.Description(descriptions[(int)kind]); // numbers stay on the Core's Alt tooltip
             return false;
         }
     }
@@ -302,6 +308,11 @@ internal static class HeorotBuffs
         private static void Postfix(BuffUIEntry __instance)
         {
             if (__instance.content.IsNullOrDestroyed()) return;
+            if (__instance.isAilment && __instance.id == (int)Frenzy.FrenzyCharges.AilmentId)
+            {
+                __instance.content.overrideSprite = FrenzyChargeEffects.Icon;
+                return;
+            }
             if (!__instance.isAilment || !TryKind(__instance.id, out var kind))
             {
                 if (__instance.isAilment && Volcanic.VolcanicBuffs.TryKind(__instance.id, out _))
@@ -310,7 +321,8 @@ internal static class HeorotBuffs
                     return;
                 }
                 if (ownedIcons.Contains(__instance.content.overrideSprite)
-                    || Volcanic.VolcanicBuffs.OwnsIcon(__instance.content.overrideSprite)) __instance.content.overrideSprite = null;
+                    || Volcanic.VolcanicBuffs.OwnsIcon(__instance.content.overrideSprite)
+                    || FrenzyChargeEffects.OwnsIcon(__instance.content.overrideSprite)) __instance.content.overrideSprite = null;
                 return;
             }
             __instance.content.overrideSprite = Icon(kind);
