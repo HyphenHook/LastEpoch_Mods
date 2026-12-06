@@ -7,7 +7,7 @@ public static class HeorotRules
     // AilmentID is a byte in the native game. Do not allocate another Chill ID.
     public const byte ChillId = 3;
     // The numbers below come from HeorotValues.csv (embedded at compile time); these are the defaults.
-    public const float DefaultIncreasedColdPerChill = .25f;
+    public const float DefaultIncreasedColdPerChill = .075f;
     public const int DefaultAdditionalChillStacks = 2;
     public static float IncreasedColdPerChill =>
         Math.Max(0f, HeorotValues.Get(HeorotValues.IncreasedColdPerChillName, DefaultIncreasedColdPerChill));

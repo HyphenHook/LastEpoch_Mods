@@ -22,10 +22,10 @@ public sealed class VolcanicCoreTests
         var rows = HeorotTable.ParseStats(ShippedFile("VolcanicStats.csv"), errors);
         Assert.Empty(errors);
         float Value(string buff, string property) => rows.Single(r => r.Buff == buff && r.Property == property).Value;
-        Assert.Equal(30f, Value("Wrath", "Damage"));
+        Assert.Equal(35f, Value("Wrath", "Damage"));
         Assert.Equal(.85f, Value("Wrath", "Ignite"));
         Assert.Equal(.35f, Value("Hunger", "FireResShred"));
-        Assert.Equal(.6f, rows.Single(r => r.Buff == "Hunger" && r.Kind == "Increased").Value);
+        Assert.Equal(.45f, rows.Single(r => r.Buff == "Hunger" && r.Kind == "Increased").Value);
         Assert.Equal(.3f, Value("Vessel", "FireResistance"));
         Assert.Equal(.3f, Value("Vessel", "NecroticResistance"));
         Assert.Equal(6, rows.Count);

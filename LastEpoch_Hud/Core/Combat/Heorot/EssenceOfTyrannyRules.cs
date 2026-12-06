@@ -47,7 +47,7 @@ public static class EssenceOfTyrannyRules
             TyrannyLine.FrostbiteChance => Value(line, 1.35f, 1.35f),
             TyrannyLine.AddedColdPerFrenzy => Value(line, 15, 35),
             TyrannyLine.ChillImmunity => Value(line, 1, 1),
-            TyrannyLine.ReducedColdDamageTaken => Value(line, .40f, .65f),
+            TyrannyLine.ReducedColdDamageTaken => Value(line, .10f, .25f),
             TyrannyLine.WardThresholdPerOvercappedColdRes => Value(line, 50, 75),
             TyrannyLine.PhysicalToCold => Value(line, .25f, 1f),
             _ => (0, 0),

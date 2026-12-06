@@ -92,7 +92,7 @@ public sealed class EssenceOfTyrannyRulesTests
     public void EchoesOnlyRerollTheValuesOfRangedLines()
     {
         EssenceOfTyrannyRules.Set(new Dictionary<string, float>());
-        // Lines: max Frenzy (fixed), Heorot buff effect (30-50%), reduced Cold taken (40-65%).
+        // Lines: max Frenzy (fixed), Heorot buff effect (30-50%), reduced Cold taken (10-25%).
         var rolls = new byte[] { 0, 3, 7, 10, 20, 30 };
         Assert.Equal(new[] { 4, 5 }, EssenceOfTyrannyRules.RerollableBytes(rolls));
         // All fixed lines: nothing to reroll. The line bytes 0-2 are never rerollable.
@@ -109,12 +109,12 @@ public sealed class EssenceOfTyrannyRulesTests
         var lines = new[]
         {
             new TyrannyRoll(TyrannyLine.MaxFrenzyPerHeorotEffect, 1f),
-            new TyrannyRoll(TyrannyLine.ReducedColdDamageTaken, .65f),
+            new TyrannyRoll(TyrannyLine.ReducedColdDamageTaken, .25f),
             new TyrannyRoll(TyrannyLine.AddedColdPerFrenzy, 20f),
         };
         var attuned = EssenceOfTyrannyRules.Attuned(lines, 1.3f);
         Assert.Equal(1f, attuned[0].Value); // fixed: untouched
-        Assert.Equal(.845f, attuned[1].Value, 4); // may pass the normal 65% maximum
+        Assert.Equal(.325f, attuned[1].Value, 4); // may pass the normal 25% maximum
         Assert.Equal(26f, attuned[2].Value, 4);
         Assert.Same(lines, EssenceOfTyrannyRules.Attuned(lines, 1f));
         Assert.Same(lines, EssenceOfTyrannyRules.Attuned(lines, float.NaN));

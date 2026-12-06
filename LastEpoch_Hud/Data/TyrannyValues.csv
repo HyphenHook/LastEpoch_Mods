@@ -16,8 +16,8 @@ AddedColdPerFrenzy.Min,15,Added Cold Damage per Frenzy Charge (Heorot's Power)
 AddedColdPerFrenzy.Max,35,
 ChillImmunity.Min,1,Immune to Chill (Heorot's Defence); the value only switches it on
 ChillImmunity.Max,1,
-ReducedColdDamageTaken.Min,0.4,Reduced Cold Damage taken (Heorot's Defence)
-ReducedColdDamageTaken.Max,0.65,
+ReducedColdDamageTaken.Min,0.1,Reduced Cold Damage taken (Heorot's Defence)
+ReducedColdDamageTaken.Max,0.25,
 WardThresholdPerOvercappedColdRes.Min,50,Ward Decay Threshold per 2% overcapped Cold Resistance (Heorot's Defence)
 WardThresholdPerOvercappedColdRes.Max,75,
 PhysicalToCold.Min,0.25,Share of Physical Damage converted to Cold (Heorot's Power); scales with increased Physical + increased Cold added together

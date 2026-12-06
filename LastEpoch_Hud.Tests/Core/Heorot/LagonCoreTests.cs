@@ -22,9 +22,9 @@ public sealed class LagonCoreTests
         var rows = HeorotTable.ParseStats(ShippedFile("LagonStats.csv"), errors);
         Assert.Empty(errors);
         float Value(string buff, string property) => rows.Single(r => r.Buff == buff && r.Property == property).Value;
-        Assert.Equal(40f, Value("Tempest", "Damage"));
+        Assert.Equal(55f, Value("Tempest", "Damage"));
         Assert.Equal(1.35f, Value("Tempest", "Shock"));
-        Assert.Equal(.6f, Value("Conduit", "Damage"));
+        Assert.Equal(.45f, Value("Conduit", "Damage"));
         Assert.Equal(.6f, Value("Grounding", "LightningResistance"));
         Assert.Equal(.25f, Value("Grounding", "WardDecayThreshold"));
         Assert.Equal(5, rows.Count);

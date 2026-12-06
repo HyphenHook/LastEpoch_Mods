@@ -61,7 +61,7 @@ public sealed class HeorotTableTests
         {
             HeorotValues.Set(null);
         }
-        Assert.Equal(0.75f, HeorotRules.PowerIncreasedCold(true, 3));
+        Assert.Equal(0.225f, HeorotRules.PowerIncreasedCold(true, 3), 4);
         Assert.Equal(5, HeorotRules.ChillLimit(3, true));
     }
 }

@@ -7,12 +7,12 @@ public sealed class HeorotRulesTests
 {
     [Theory]
     [InlineData(0, 0)]
-    [InlineData(1, .25f)]
-    [InlineData(3, .75f)]
-    [InlineData(5, 1.25f)]
-    [InlineData(8, 2f)] // Count all sources; do not cap Power at the player's own limit.
+    [InlineData(1, .075f)]
+    [InlineData(3, .225f)]
+    [InlineData(5, .375f)]
+    [InlineData(8, .6f)] // Count all sources; do not cap Power at the player's own limit.
     public void PowerProducesAnIncreasedStatValue(float stacks, float expected) =>
-        Assert.Equal(expected, HeorotRules.PowerIncreasedCold(true, stacks));
+        Assert.Equal(expected, HeorotRules.PowerIncreasedCold(true, stacks), 4);
 
     [Theory]
     [InlineData(-1)]
@@ -33,8 +33,8 @@ public sealed class HeorotRulesTests
         float normal = baseAndAddedCold * (1 + genericIncreased + coldIncreased + energyIncreased) * more;
         float rebuilt = baseAndAddedCold * (1 + genericIncreased + coldIncreased + energyIncreased
             + HeorotRules.PowerIncreasedCold(true, 5)) * more;
-        Assert.Equal(1980f, HeorotRules.RebuiltColdPreservingScale(normal, normal, rebuilt));
-        Assert.NotEqual(normal * (1 + 5 * .25f), rebuilt);
+        Assert.Equal(1691.25f, HeorotRules.RebuiltColdPreservingScale(normal, normal, rebuilt));
+        Assert.NotEqual(normal * (1 + 5 * .075f), rebuilt);
     }
 
     [Theory]
