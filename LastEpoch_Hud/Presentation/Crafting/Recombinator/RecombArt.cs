@@ -95,7 +95,8 @@ internal static class RecombArt
                 bytes = memory.ToArray();
             }
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            if (!ImageConversion.LoadImage(texture, bytes))
+            // Nothing reads these pixels back, so the CPU copy is dropped once the image is on the graphics card.
+            if (!ImageConversion.LoadImage(texture, bytes, true))
             {
                 Main.logger_instance?.Warning("Recombinator art: " + key + " could not be read.");
                 return null;

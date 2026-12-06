@@ -71,6 +71,20 @@ internal static class WorldMiscPage
             72f
         );
 
+        page.AddToggle(
+            misc,
+            "ArtPreload",
+            "Preload Mod Art",
+            () => ModSettings.ArtPreload.Enabled.Value,
+            ModSettings.ArtPreload.Enabled.Set
+        );
+        page.AddText(
+            misc,
+            "ArtPreloadNote",
+            "Reads the mod's images in the background on the character select and loading screens, so panels do not stall the first time you open them. Uses a little more memory. Off reads each image when it is first needed.",
+            72f
+        );
+
         var gains = page.AddCard("SessionGains", "Session Gains");
         sessionTotals = page.AddText(
             gains,

@@ -203,6 +203,13 @@ public static class ModSettings
         public static readonly BoolSetting WarmUp = Group.Bool("WarmUp", true);
     }
 
+    // Read as the character select screen and loading screens run; turning it off only stops reading further ahead.
+    public static class ArtPreload
+    {
+        public static readonly SettingsGroup Group = new SettingsGroup("ArtPreload");
+        public static readonly BoolSetting Enabled = Group.Bool("Enabled", true);
+    }
+
     public static class TravelAnywhere
     {
         public static readonly SettingsGroup Group = new SettingsGroup("TravelAnywhere");

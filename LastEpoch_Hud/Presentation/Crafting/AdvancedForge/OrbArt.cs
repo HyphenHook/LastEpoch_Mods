@@ -13,6 +13,35 @@ internal static class OrbArt
 {
     private static readonly Dictionary<string, Sprite> Cache = new();
 
+    /// <summary>
+    /// Images whose pixels are read back by code (greyed empty-slot icons, the woven frame stencil). Every other image
+    /// drops its CPU copy once it is on the graphics card, which roughly halves the memory the art takes.
+    /// </summary>
+    private static readonly HashSet<string> ReadableByCode = new(StringComparer.Ordinal)
+    {
+        "jewel_cobalt", "orb_chain_kunai", "woven_item_frame", "woven_mirror_frame",
+    };
+
+    private const string ResourcePrefix = "Generated.";
+
+    /// <summary>The embedded images (name, compressed size), so they can be read ahead of their first use.</summary>
+    internal static IEnumerable<KeyValuePair<string, long>> EmbeddedSizes()
+    {
+        var assembly = typeof(OrbArt).Assembly;
+        foreach (string resource in assembly.GetManifestResourceNames())
+        {
+            if (!resource.StartsWith(ResourcePrefix, StringComparison.Ordinal)
+                || !resource.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) continue;
+            long size = 0;
+            using (Stream stream = assembly.GetManifestResourceStream(resource)) { if (stream != null) size = stream.Length; }
+            yield return new KeyValuePair<string, long>(
+                resource.Substring(ResourcePrefix.Length, resource.Length - ResourcePrefix.Length - 4), size);
+        }
+    }
+
+    /// <summary>Reads one image into the cache if it is not there yet. False when it is missing or unreadable.</summary>
+    internal static bool Preload(string name) => Load(name) != null;
+
     /// <summary>The orb's sprite. The colours are unused now that the image is drawn ahead of time.</summary>
     public static Sprite Get(string key, Color core, Color glow) => Load(OrbAssetName(key));
 
@@ -38,6 +67,12 @@ internal static class OrbArt
         var source = Load(name);
         if (source == null) return null;
         var original = source.texture;
+        if (!original.isReadable)
+        {
+            // Not listed in ReadableByCode, so its CPU copy is gone: show the coloured art rather than fail.
+            Main.logger_instance?.Warning("Orb art: " + name + " is not readable for a grey copy; add it to ReadableByCode.");
+            return source;
+        }
         var pixels = original.GetPixels().ToArray();
         for (int i = 0; i < pixels.Length; i++)
         {
@@ -124,7 +159,7 @@ internal static class OrbArt
                 bytes = memory.ToArray();
             }
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            if (!ImageConversion.LoadImage(texture, bytes))
+            if (!ImageConversion.LoadImage(texture, bytes, !ReadableByCode.Contains(name)))
             {
                 Main.logger_instance?.Warning("Orb art: the image " + name + " could not be read.");
                 return null;

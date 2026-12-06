@@ -226,6 +226,7 @@ internal static class InspectorServer
                     "volcanic-vfx" => LastEpoch_Hud.Presentation.Overlays.VolcanicAuraEffects.Inspect(),
                     "volcanic-core" => Mods.Items.Jewels.VolcanicCore.Inspect(),
                     "lagon" => Mods.Character.Lagon.LagonBuffs.Inspect(),
+                    "lagon-vfx" => LastEpoch_Hud.Presentation.Overlays.LagonAuraEffects.Inspect(),
                     "lagon-core" => Mods.Items.Jewels.LagonCore.Inspect(),
                     "heorot-cache" => Mods.Items.Jewels.HeorotCoreCacheProbe.Inspect(),
                     "heorot-vfx" => LastEpoch_Hud.Presentation.Overlays.HeorotAuraEffects.Inspect(),
