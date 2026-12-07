@@ -40,6 +40,27 @@ internal static partial class Items_MemoryReflectorWindow
     private static int escapeFrames;
     private static readonly List<GameObject> dynamic = new();
     public static bool IsOpen => root != null && root.activeSelf;
+    internal static bool IsBuilt => root != null;
+
+    /// <summary>Builds the hidden window ahead of the first time the forge opens. Failure leaves nothing half built.</summary>
+    internal static bool Prebuild(GameObject forge)
+    {
+        try
+        {
+            if (root != null) return true;
+            if (Build(forge, forge.transform.parent)) return true;
+        }
+        catch (Exception ex)
+        {
+            Main.logger_instance?.Warning("Memory Reflector prebuild: " + ex.Message);
+        }
+        if (root != null)
+        {
+            Object.Destroy(root);
+            root = null;
+        }
+        return false;
+    }
     private static Transform Content => root.transform.Find("Content");
 
     // ---------------------------------------------------------------- tick, button, open and close

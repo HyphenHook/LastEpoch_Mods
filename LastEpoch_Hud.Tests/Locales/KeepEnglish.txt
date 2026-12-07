@@ -37,3 +37,4 @@ fr:Mageblood
 fr:Mageblood.Flask.Jade
 fr:Mageblood.Flask.Bismuth
 fr:Mageblood.Flask.Quartz
+fr:Poison

@@ -7,6 +7,7 @@ public enum HudPageId
     UtilitiesMultipliers,
     UtilitiesCurrency,
     UtilitiesBuffs,
+    UtilitiesSelfDamage,
     UtilitiesQol,
     ItemsDrop,
     ItemsTestDrops,

@@ -18,9 +18,19 @@ internal static class LagonAuraEffects
 {
     private const int WhirlLayers = 3;
     private const int ArcCount = 7;
+    // Small charges that cling to the body, not big bolts around it (metres tall, metres from the centre line).
+    private const float ArcMinHeight = .15f, ArcHeightRange = .17f;
+    private const float ArcMinRadius = .1f, ArcRadiusRange = .22f;
+    // The effect animates at this rate. It is slow enough to save the interop calls, fast enough to look continuous.
+    private const float AnimationStep = 1f / 30f;
     private static readonly GameObject[] groups = new GameObject[3];
     private static readonly SpriteRenderer[] whirl = new SpriteRenderer[WhirlLayers];
     private static readonly SpriteRenderer[] arcs = new SpriteRenderer[ArcCount];
+    private static readonly int[] arcCycle = new int[ArcCount];
+    private static readonly bool[] arcShown = new bool[ArcCount];
+    private static float[] arcUnitScale;
+    private static float nextAnimation;
+    private static Camera camera;
     private static SpriteRenderer chargeGlow;
     private static SpriteRenderer fieldA;
     private static SpriteRenderer fieldB;
@@ -60,7 +70,11 @@ internal static class LagonAuraEffects
             }
         }
         root.transform.position = actor.transform.position;
-        Animate(mask, Time.time, Camera.main);
+        float now = Time.time;
+        if (now < nextAnimation) return;
+        nextAnimation = now + AnimationStep;
+        if (camera.IsNullOrDestroyed()) camera = Camera.main;
+        Animate(mask, now, camera);
     }
 
     private static Shader FindShader(params string[] names)
@@ -101,10 +115,14 @@ internal static class LagonAuraEffects
         chargeGlow = SpriteObject("Conduit_ChargeGlow", 1, glowSprite);
         SetHeight(chargeGlow, 2.1f);
         chargeGlow.transform.localPosition = Vector3.up * .95f;
+        arcUnitScale = new float[arcArt.Length];
+        for (int i = 0; i < arcArt.Length; i++) arcUnitScale[i] = 1f / arcArt[i].bounds.size.y;
         for (int i = 0; i < arcs.Length; i++)
         {
             arcs[i] = SpriteObject("Conduit_Arc_" + i, 1, arcArt[i % arcArt.Length]);
             arcs[i].sortingOrder = 1;
+            arcCycle[i] = int.MinValue;
+            arcShown[i] = false;
         }
         fieldA = SpriteObject("Grounding_LightningField", 2, fieldArt);
         fieldB = SpriteObject("Grounding_LightningFieldCrossfade", 2, fieldArt);
@@ -115,7 +133,9 @@ internal static class LagonAuraEffects
             field.transform.localRotation = Quaternion.Euler(90, 0, 0);
         }
         fieldB.sortingOrder = fieldA.sortingOrder + 1;
-        Animate(7, 0, Camera.main);
+        nextAnimation = 0f;
+        camera = Camera.main;
+        Animate(7, 0, camera);
     }
 
     private static float Hash(int n) => Mathf.Repeat(Mathf.Sin(n * 12.9898f) * 43758.5453f, 1f);
@@ -152,17 +172,27 @@ internal static class LagonAuraEffects
                 int n = Mathf.FloorToInt(cycle);
                 float phase = cycle - n;
                 int seed = n * 17 + i * 101;
-                bool visible = Hash(seed) > .3f;
-                arcs[i].enabled = visible;
-                if (!visible) continue;
-                float angle = Hash(seed + 1) * Mathf.PI * 2f;
-                float radius = .22f + .3f * Hash(seed + 2);
-                arcs[i].transform.localPosition = new Vector3(Mathf.Cos(angle) * radius,
-                    .2f + 1.4f * Hash(seed + 3), Mathf.Sin(angle) * radius);
-                arcs[i].transform.rotation = facing * Quaternion.Euler(0, 0, Hash(seed + 4) * 360f);
-                arcs[i].sprite = arcArt[Mathf.FloorToInt(Hash(seed + 5) * arcArt.Length) % arcArt.Length];
-                SetHeight(arcs[i], .45f + .5f * Hash(seed + 6));
-                arcs[i].color = new Color(.85f, .95f, 1f, Mathf.Sin(phase * Mathf.PI) * .95f);
+                if (n != arcCycle[i])
+                {
+                    // Pose, sprite and size only change when the arc jumps, not on every update.
+                    arcCycle[i] = n;
+                    arcShown[i] = Hash(seed) > .3f;
+                    arcs[i].enabled = arcShown[i];
+                    if (arcShown[i])
+                    {
+                        float angle = Hash(seed + 1) * Mathf.PI * 2f;
+                        float radius = ArcMinRadius + ArcRadiusRange * Hash(seed + 2);
+                        arcs[i].transform.localPosition = new Vector3(Mathf.Cos(angle) * radius,
+                            .2f + 1.3f * Hash(seed + 3), Mathf.Sin(angle) * radius);
+                        arcs[i].transform.rotation = facing * Quaternion.Euler(0, 0, Hash(seed + 4) * 360f);
+                        int frame = Mathf.FloorToInt(Hash(seed + 5) * arcArt.Length) % arcArt.Length;
+                        arcs[i].sprite = arcArt[frame];
+                        float scale = (ArcMinHeight + ArcHeightRange * Hash(seed + 6)) * arcUnitScale[frame];
+                        arcs[i].transform.localScale = new Vector3(scale, scale, scale);
+                    }
+                }
+                if (arcShown[i])
+                    arcs[i].color = new Color(.85f, .95f, 1f, Mathf.Sin(phase * Mathf.PI) * .95f);
             }
         }
         if ((mask & 4) != 0)
@@ -235,6 +265,9 @@ internal static class LagonAuraEffects
         chargeGlow = null;
         fieldA = null;
         fieldB = null;
+        camera = null;
+        arcUnitScale = null;
+        nextAnimation = 0f;
         glowSprite = null;
         glowTexture = null;
         spriteMaterial = null;

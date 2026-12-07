@@ -43,7 +43,7 @@ public sealed class LagonCoreTests
             Assert.Equal(.3f, LagonValues.EchoShare);
             Assert.Equal(.02f, LagonValues.LeechedWardShare);
             Assert.Equal(10f, LagonValues.CriticalVulnerabilityRange);
-            Assert.Equal(2f, LagonValues.CriticalVulnerabilityInterval);
+            Assert.Equal(1f, LagonValues.CriticalVulnerabilityInterval);
             Assert.Equal(50f, LagonValues.WardPerResistance);
             Assert.Equal(3f, LagonValues.WardCooldown);
         }

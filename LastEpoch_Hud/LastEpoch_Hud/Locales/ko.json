@@ -470,6 +470,7 @@
   "Enable Camera Override": "카메라 덮어쓰기 활성화",
   "Enable Crafting Slot": "제련 슬롯 활성화",
   "Enable Travel Anywhere": "어디서나 이동 활성화",
+  "Unlock All Waypoints": "모든 이동 지점 해금",
   "Faction": "세력",
   "Factions": "세력",
   "Favor Tomes": "호의의 서",
@@ -510,5 +511,18 @@
   "Affix {0} Value": "접사 {0} 수치",
   "Unique Mod {0}": "고유 속성 {0}",
   "Bazaar Warm-Up": "바자회 사전 준비",
-  "Stocks every Bazaar stall while the game is held after a character loads. Off fills them in the background instead. Applies from the next load.": "캐릭터를 불러온 뒤 게임을 멈춘 상태에서 모든 바자회 상점을 채웁니다. 끄면 백그라운드에서 채웁니다. 다음 불러오기부터 적용됩니다."
+  "Stocks every Bazaar stall while the game is held after a character loads. Off fills them in the background instead. Applies from the next load.": "캐릭터를 불러온 뒤 게임을 멈춘 상태에서 모든 바자회 상점을 채웁니다. 끄면 백그라운드에서 채웁니다. 다음 불러오기부터 적용됩니다.",
+  "Self Damage": "자가 피해",
+  "Amount": "수치",
+  "Percent of Max Life": "최대 생명력 비율",
+  "Flat Damage": "고정 피해",
+  "Max Life Share": "최대 생명력 비율 피해",
+  "Hit Yourself": "자신 공격",
+  "Physical": "물리",
+  "Fire": "화염",
+  "Cold": "냉기",
+  "Lightning": "번개",
+  "Necrotic": "사령",
+  "Void": "공허",
+  "Poison": "독"
 }

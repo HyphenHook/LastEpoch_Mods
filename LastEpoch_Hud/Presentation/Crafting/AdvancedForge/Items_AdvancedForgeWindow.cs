@@ -52,6 +52,27 @@ internal static partial class Items_AdvancedForgeWindow
     private static readonly Color Good = new(0.55f, 0.85f, 0.5f);
     private static readonly Color Bad = new(0.9f, 0.4f, 0.35f);
     public static bool IsOpen => root != null && root.activeSelf;
+    internal static bool IsBuilt => root != null;
+
+    /// <summary>Builds the hidden window ahead of the first time the forge opens. Failure leaves nothing half built.</summary>
+    internal static bool Prebuild(GameObject forge)
+    {
+        try
+        {
+            if (root != null) return true;
+            if (Build(forge, forge.transform.parent)) return true;
+        }
+        catch (Exception ex)
+        {
+            Main.logger_instance?.Warning("Advanced Forge prebuild: " + ex.Message);
+        }
+        if (root != null)
+        {
+            Object.Destroy(root);
+            root = null;
+        }
+        return false;
+    }
     private static Transform Content => root.transform.Find("Content");
 
     // ---------------------------------------------------------------- tick, button, open and close

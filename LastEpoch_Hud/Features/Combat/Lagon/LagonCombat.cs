@@ -17,18 +17,13 @@ internal static class LagonCombat
     [ThreadStatic] private static bool echoing;
     private static readonly Cooldown wardCooldown = new();
     private static float nextPulse;
-    private static int logged;
+    private static int logged, loggedEcho, loggedApplied;
 
     // ProtectionClass.ApplyDamage(damage, source, float, attacker, bool): __0 is the damage, __3 the attacker,
     // and the instance belongs to whoever is hit.
     [HarmonyPatch(typeof(ProtectionClass), nameof(ProtectionClass.ApplyDamage))]
     private static class Hit
     {
-        private sealed class State
-        {
-            internal DamageStats Echo;
-        }
-
         private static void Prefix(ProtectionClass __instance, DamageStats __0, Actor __3, out State __state)
         {
             __state = null;
@@ -45,21 +40,92 @@ internal static class LagonCombat
                     float ward = LagonValues.LeechedWard(lightning);
                     if (ward > 0) __3.protection.GainWard(ward);
                 }
-                if (LagonBuffs.IsActive(__3, LagonBuffKind.Tempest) && AtMaximumShock(target))
-                    __state = new State { Echo = Scaled(__0, LagonValues.EchoShare) };
+                if (LagonBuffs.IsActive(__3, LagonBuffKind.Tempest))
+                {
+                    bool maximum = AtMaximumShock(target);
+                    if (maximum) __state = new State { Echo = Scaled(__0, LagonValues.EchoShare) };
+                    LogEcho(target, maximum);
+                }
             }
             catch (Exception ex) { ErrorLog.Report(ex, "Lagon hit"); }
         }
 
-        // The echo is a second, smaller hit after the first. It is marked, so an echo never echoes.
+        // The echo is a second, smaller hit that lands EchoDelay seconds after the first. It is queued here and applied by Tick.
         private static void Postfix(ProtectionClass __instance, DamageSource __1, float __2, Actor __3, bool __4, State __state)
         {
             if (__state?.Echo == null || echoing) return;
+            if (pendingEchoes.Count >= MaxPendingEchoes) return;
+            pendingEchoes.Add(new PendingEcho
+            {
+                Target = __instance, Damage = __state.Echo, Source = __1, Extra = __2, Attacker = __3, Flag = __4,
+                Due = Time.time + EchoDelay,
+            });
+        }
+    }
+
+    // The echo is the same hit again at EchoShare of its damage, so it goes through resistances, kill credit and the damage number
+    // exactly like a hit the player made, including its own critical strike roll (it keeps the original hit's crit chance).
+    private sealed class State
+    {
+        internal DamageStats Echo;
+    }
+
+    private struct PendingEcho
+    {
+        internal ProtectionClass Target;
+        internal DamageStats Damage;
+        internal DamageSource Source;
+        internal float Extra, Due;
+        internal Actor Attacker;
+        internal bool Flag;
+    }
+
+    private const float EchoDelay = .3f;
+    private const int MaxPendingEchoes = 64;
+    private static readonly System.Collections.Generic.List<PendingEcho> pendingEchoes = new();
+
+    // Applies the echoes that are due. A target or attacker that has gone away in the meantime just drops its echo.
+    private static void ApplyDueEchoes()
+    {
+        if (pendingEchoes.Count == 0) return;
+        float now = Time.time;
+        for (int i = 0; i < pendingEchoes.Count; i++)
+        {
+            var echo = pendingEchoes[i];
+            if (echo.Due > now) continue;
+            pendingEchoes.RemoveAt(i--);
             echoing = true;
-            try { __instance.ApplyDamage(__state.Echo, __1, __2, __3, __4); }
+            try
+            {
+                var target = echo.Target.IsNullOrDestroyed() ? null : echo.Target.actor;
+                if (target.IsNullOrDestroyed() || target.health.IsNullOrDestroyed() || target.health.currentHealth <= 0
+                    || echo.Attacker.IsNullOrDestroyed()) continue;
+                echo.Target.ApplyDamage(echo.Damage, echo.Source, echo.Extra, echo.Attacker, echo.Flag);
+                if (loggedApplied++ < 5) Main.logger_instance?.Msg("Lagon’s Tempest echo applied.");
+                if (EchoBlasts.Count < 32) EchoBlasts.Add(target.position());
+            }
             catch (Exception ex) { ErrorLog.Report(ex, "Lagon echo"); }
             finally { echoing = false; }
         }
+    }
+
+    /// <summary>Where echoes have just landed. The overlay drains it to draw a small electric blast on each enemy.</summary>
+    internal static readonly System.Collections.Generic.List<Vector3> EchoBlasts = new();
+
+    // Diagnostic: the first hits with Tempest active, showing the Shock stacks against the limit and whether an echo was queued.
+    private static void LogEcho(Actor target, bool echoed)
+    {
+        if (loggedEcho >= 12) return;
+        loggedEcho++;
+        try
+        {
+            var shock = AilmentList.getAilment(AilmentID.Shock);
+            Main.logger_instance?.Msg("Lagon’s Tempest hit: Shock stacks "
+                + (target.ailmentReceiver.IsNullOrDestroyed() ? -1 : target.ailmentReceiver.getStacks(AilmentID.Shock))
+                + " / limit " + (shock.IsNullOrDestroyed() ? -1 : shock.maxInstances)
+                + (echoed ? " -> echo queued." : " -> no echo."));
+        }
+        catch (Exception ex) { ErrorLog.Report(ex, "Lagon echo log"); }
     }
 
     private static bool AtMaximumShock(Actor target)
@@ -109,6 +175,7 @@ internal static class LagonCombat
     /// <summary>Lagon’s Conduit: while it is active, makes the enemies near the player Critically Vulnerable on a timer.</summary>
     internal static void Tick()
     {
+        ApplyDueEchoes();
         var player = Refs_Manager.player_actor;
         if (!LagonBuffs.Registered || player.IsNullOrDestroyed() || Time.time < nextPulse) return;
         if (!LagonBuffs.IsActive(player, LagonBuffKind.Conduit)) return;
@@ -129,5 +196,7 @@ internal static class LagonCombat
     {
         wardCooldown.Reset();
         nextPulse = 0f;
+        pendingEchoes.Clear();
+        EchoBlasts.Clear();
     }
 }

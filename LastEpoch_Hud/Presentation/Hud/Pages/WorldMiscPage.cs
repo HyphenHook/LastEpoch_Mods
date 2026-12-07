@@ -49,6 +49,13 @@ internal static class WorldMiscPage
             "SafeTeleportNote",
             "End of Time waypoint required. Bind a key or modifier + key."
         );
+        AddToggle(
+            misc,
+            "UnlockAllWaypoints",
+            "Unlock All Waypoints",
+            () => Save_Manager.instance.data.Character.Cheats.Enable_WaypointsUnlock,
+            v => Save_Manager.instance.data.Character.Cheats.Enable_WaypointsUnlock = v
+        );
         page.AddToggle(
             misc,
             "TravelAnywhere",
@@ -74,14 +81,14 @@ internal static class WorldMiscPage
         page.AddToggle(
             misc,
             "ArtPreload",
-            "Preload Mod Art",
+            "Preload Mod Art and Windows",
             () => ModSettings.ArtPreload.Enabled.Value,
             ModSettings.ArtPreload.Enabled.Set
         );
         page.AddText(
             misc,
             "ArtPreloadNote",
-            "Reads the mod's images in the background on the character select and loading screens, so panels do not stall the first time you open them. Uses a little more memory. Off reads each image when it is first needed.",
+            "Reads the mod's images in the background on the character select and loading screens, and builds the crafting windows once you are in the world, so panels do not stall the first time you open them. Uses a little more memory. Off does each when it is first needed.",
             72f
         );
 

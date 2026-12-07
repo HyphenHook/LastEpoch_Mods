@@ -45,6 +45,13 @@ internal static class HudNavigation
                 UtilitiesBuffsPage.Hide
             ),
             Page(
+                HudPageId.UtilitiesSelfDamage,
+                "Self Damage",
+                UtilitiesSelfDamagePage.Build,
+                UtilitiesSelfDamagePage.Show,
+                UtilitiesSelfDamagePage.Hide
+            ),
+            Page(
                 HudPageId.UtilitiesQol,
                 "QOL",
                 UtilitiesQolPage.Build,

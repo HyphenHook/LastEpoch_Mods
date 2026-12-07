@@ -470,6 +470,7 @@
   "Enable Camera Override": "Activer le contrôle de la caméra",
   "Enable Crafting Slot": "Activer l'emplacement de fabrication",
   "Enable Travel Anywhere": "Activer le voyage partout",
+  "Unlock All Waypoints": "Débloquer tous les points de passage",
   "Faction": "Faction",
   "Factions": "Factions",
   "Favor Tomes": "Tomes de faveur",
@@ -510,5 +511,18 @@
   "Affix {0} Value": "Valeur de l'affixe {0}",
   "Unique Mod {0}": "Modificateur unique {0}",
   "Bazaar Warm-Up": "Préchauffage du Bazar",
-  "Stocks every Bazaar stall while the game is held after a character loads. Off fills them in the background instead. Applies from the next load.": "Remplit tous les étals du Bazar pendant que le jeu est en pause après le chargement d'un personnage. Désactivé, ils se remplissent en arrière-plan. S'applique au prochain chargement."
+  "Stocks every Bazaar stall while the game is held after a character loads. Off fills them in the background instead. Applies from the next load.": "Remplit tous les étals du Bazar pendant que le jeu est en pause après le chargement d'un personnage. Désactivé, ils se remplissent en arrière-plan. S'applique au prochain chargement.",
+  "Self Damage": "Dégâts sur soi",
+  "Amount": "Quantité",
+  "Percent of Max Life": "Pourcentage de la vie max",
+  "Flat Damage": "Dégâts fixes",
+  "Max Life Share": "Part de la vie max",
+  "Hit Yourself": "Se frapper",
+  "Physical": "Physique",
+  "Fire": "Feu",
+  "Cold": "Froid",
+  "Lightning": "Foudre",
+  "Necrotic": "Nécrotique",
+  "Void": "Néant",
+  "Poison": "Poison"
 }

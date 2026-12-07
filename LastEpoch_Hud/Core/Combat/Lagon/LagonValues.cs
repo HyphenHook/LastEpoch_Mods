@@ -33,7 +33,7 @@ public static class LagonValues
     public static float CriticalVulnerabilityRange => Math.Max(0f, Get(CriticalVulnerabilityRangeName, 10f));
 
     /// <summary>Lagon’s Conduit: seconds between those pulses.</summary>
-    public static float CriticalVulnerabilityInterval => Math.Max(.1f, Get(CriticalVulnerabilityIntervalName, 2f));
+    public static float CriticalVulnerabilityInterval => Math.Max(.1f, Get(CriticalVulnerabilityIntervalName, 1f));
 
     /// <summary>Lagon’s Grounding: Ward gained per 1% of uncapped Lightning Resistance, when hit by Lightning damage.</summary>
     public static float WardPerResistance => Math.Max(0f, Get(WardPerResistanceName, 50f));

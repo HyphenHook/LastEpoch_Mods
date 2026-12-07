@@ -470,6 +470,7 @@
   "Enable Camera Override": "Enable Camera Override",
   "Enable Crafting Slot": "Enable Crafting Slot",
   "Enable Travel Anywhere": "Enable Travel Anywhere",
+  "Unlock All Waypoints": "Unlock All Waypoints",
   "Faction": "Faction",
   "Factions": "Factions",
   "Favor Tomes": "Favor Tomes",
@@ -510,5 +511,18 @@
   "Affix {0} Value": "Affix {0} Value",
   "Unique Mod {0}": "Unique Mod {0}",
   "Bazaar Warm-Up": "Bazaar Warm-Up",
-  "Stocks every Bazaar stall while the game is held after a character loads. Off fills them in the background instead. Applies from the next load.": "Stocks every Bazaar stall while the game is held after a character loads. Off fills them in the background instead. Applies from the next load."
+  "Stocks every Bazaar stall while the game is held after a character loads. Off fills them in the background instead. Applies from the next load.": "Stocks every Bazaar stall while the game is held after a character loads. Off fills them in the background instead. Applies from the next load.",
+  "Self Damage": "Self Damage",
+  "Amount": "Amount",
+  "Percent of Max Life": "Percent of Max Life",
+  "Flat Damage": "Flat Damage",
+  "Max Life Share": "Max Life Share",
+  "Hit Yourself": "Hit Yourself",
+  "Physical": "Physical",
+  "Fire": "Fire",
+  "Cold": "Cold",
+  "Lightning": "Lightning",
+  "Necrotic": "Necrotic",
+  "Void": "Void",
+  "Poison": "Poison"
 }

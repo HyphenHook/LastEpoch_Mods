@@ -470,6 +470,7 @@
   "Enable Camera Override": "启用镜头覆盖",
   "Enable Crafting Slot": "启用锻造槽",
   "Enable Travel Anywhere": "启用任意地点传送",
+  "Unlock All Waypoints": "解锁所有传送点",
   "Faction": "阵营",
   "Factions": "阵营",
   "Favor Tomes": "恩惠之书",
@@ -510,5 +511,18 @@
   "Affix {0} Value": "词缀 {0} 数值",
   "Unique Mod {0}": "独特词条 {0}",
   "Bazaar Warm-Up": "集市预热",
-  "Stocks every Bazaar stall while the game is held after a character loads. Off fills them in the background instead. Applies from the next load.": "角色加载后暂停游戏，为所有集市摊位上货。关闭后改为在后台逐步上货。下次加载时生效。"
+  "Stocks every Bazaar stall while the game is held after a character loads. Off fills them in the background instead. Applies from the next load.": "角色加载后暂停游戏，为所有集市摊位上货。关闭后改为在后台逐步上货。下次加载时生效。",
+  "Self Damage": "自我伤害",
+  "Amount": "数值",
+  "Percent of Max Life": "最大生命百分比",
+  "Flat Damage": "固定伤害",
+  "Max Life Share": "最大生命占比",
+  "Hit Yourself": "攻击自己",
+  "Physical": "物理",
+  "Fire": "火焰",
+  "Cold": "冰冷",
+  "Lightning": "闪电",
+  "Necrotic": "死灵",
+  "Void": "虚空",
+  "Poison": "中毒"
 }

@@ -60,7 +60,7 @@ internal static class LagonBuffs
         switch ((LagonBuffKind)index)
         {
             case LagonBuffKind.Tempest:
-                yield return "Hits against enemies at maximum Shock stacks echo " + Percent(LagonValues.EchoShare) + "% of the damage dealt.";
+                yield return "Hits against enemies at maximum Shock stacks echo " + Percent(LagonValues.EchoShare) + "% of their base damage.";
                 break;
             case LagonBuffKind.Conduit:
                 yield return "Every " + HeorotBuffs.Number(LagonValues.CriticalVulnerabilityInterval) + " seconds, apply Critical Vulnerability to enemies within "

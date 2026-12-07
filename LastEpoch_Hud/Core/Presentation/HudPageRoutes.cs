@@ -10,6 +10,7 @@ public static class HudPageRoutes
             HudPageId.UtilitiesMultipliers => "Utilities_Multipliers",
             HudPageId.UtilitiesCurrency => "Utilities_Currency",
             HudPageId.UtilitiesBuffs => "Utilities_Buffs",
+            HudPageId.UtilitiesSelfDamage => "Utilities_SelfDamage",
             HudPageId.BossDropsHeorot => "BossDrops_Heorot",
             HudPageId.BossDropsHeorotEffects => "BossDrops_HeorotEffects",
             HudPageId.BossDropsVolcanic => "BossDrops_Volcanic",
