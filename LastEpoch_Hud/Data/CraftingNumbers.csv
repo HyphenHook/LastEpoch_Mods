@@ -4,8 +4,8 @@
 Name,Value,Note
 # ---------------------------------------------------------------- Heorot's Core unique Jewel
 HeorotCore.DropChance,0.05,Chance a Core drops on a level-100 monolith Heorot kill; at most one Core per encounter
-HeorotCore.VariantWeight.1,75,Share of Core drops that give one buff (75% of Cores)
-HeorotCore.VariantWeight.2,20,Share of Core drops that give two buffs (20% of Cores)
+HeorotCore.VariantWeight.1,80,Share of Core drops that give one buff (80% of Cores)
+HeorotCore.VariantWeight.2,15,Share of Core drops that give two buffs (15% of Cores)
 HeorotCore.VariantWeight.3,5,Share of Core drops that give all three buffs (5% of Cores)
 # ---------------------------------------------------------------- Orb of Attunement
 Attunement.MinMultiplier,0.7,Lowest multiplier the orb can roll
@@ -103,10 +103,30 @@ Bazaar.MemoryChance,0.28,Chance a crafter listing carries a Memory
 Bazaar.UnrevealedMemoryChance,0.1,Share of all crafter listings whose Memory is still unrevealed
 Bazaar.EncapsulatedChance,0.16,Chance a crafter listing has an Encapsulated affix
 VolcanicCore.DropChance,0.05,Chance a Core drops when the last of the three Shamans falls in the level-100 Spirits of Fire fight
-VolcanicCore.VariantWeight.1,75,Share of Volcanic Cores that give one buff (75% of Cores)
-VolcanicCore.VariantWeight.2,20,Share of Volcanic Cores that give two buffs (20% of Cores)
+VolcanicCore.VariantWeight.1,80,Share of Volcanic Cores that give one buff (80% of Cores)
+VolcanicCore.VariantWeight.2,15,Share of Volcanic Cores that give two buffs (15% of Cores)
 VolcanicCore.VariantWeight.3,5,Share of Volcanic Cores that give all three buffs (5% of Cores)
 LagonCore.DropChance,0.05,Chance a Core drops when Lagon falls in an Empowered level-100 monolith fight
-LagonCore.VariantWeight.1,75,Share of Lagon Cores that give one buff (75% of Cores)
-LagonCore.VariantWeight.2,20,Share of Lagon Cores that give two buffs (20% of Cores)
+LagonCore.VariantWeight.1,80,Share of Lagon Cores that give one buff (80% of Cores)
+LagonCore.VariantWeight.2,15,Share of Lagon Cores that give two buffs (15% of Cores)
 LagonCore.VariantWeight.3,5,Share of Lagon Cores that give all three buffs (5% of Cores)
+GasparCore.DropChance,0.05,Chance a Core drops when the boss of an Empowered level-100 Gaspar monolith falls
+GasparCore.VariantWeight.1,80,Share of Gaspar Cores that give one buff (80% of Cores)
+GasparCore.VariantWeight.2,15,Share of Gaspar Cores that give two buffs (15% of Cores)
+GasparCore.VariantWeight.3,5,Share of Gaspar Cores that give all three buffs (5% of Cores)
+AmalgamatedSoulstone.DropChance,0.05,Chance the Soulstone drops when the boss of an Empowered level-100 Fall of the Outcasts monolith falls
+AmalgamatedSoulstone.VariantWeight.1,80,Share of Soulstones that give one buff (80%)
+AmalgamatedSoulstone.VariantWeight.2,15,Share of Soulstones that give two buffs (15%)
+AmalgamatedSoulstone.VariantWeight.3,5,Share of Soulstones that give all three buffs (5%)
+UhkeirosMarrow.DropChance,0.05,Chance the Marrow drops when the boss of an Empowered level-100 Reign of Dragons monolith falls
+UhkeirosMarrow.VariantWeight.1,80,Share of Marrows that give one buff (80%)
+UhkeirosMarrow.VariantWeight.2,15,Share of Marrows that give two buffs (15%)
+UhkeirosMarrow.VariantWeight.3,5,Share of Marrows that give all three buffs (5%)
+RahyehHeart.DropChance,0.05,Chance the Heart drops when the boss of an Empowered level-100 The Black Sun monolith falls
+RahyehHeart.VariantWeight.1,80,Share of Hearts that give one buff (80%)
+RahyehHeart.VariantWeight.2,15,Share of Hearts that give two buffs (15%)
+RahyehHeart.VariantWeight.3,5,Share of Hearts that give all three buffs (5%)
+DevotedEclipse.DropChance,0.05,Chance the Eclipse drops when the boss of an Empowered level-100 The Stolen Lance monolith falls
+DevotedEclipse.VariantWeight.1,80,Share of Eclipses that give one buff (80%)
+DevotedEclipse.VariantWeight.2,15,Share of Eclipses that give two buffs (15%)
+DevotedEclipse.VariantWeight.3,5,Share of Eclipses that give all three buffs (5%)

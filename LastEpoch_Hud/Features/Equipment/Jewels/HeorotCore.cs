@@ -33,17 +33,27 @@ internal static class HeorotCore
         && HeorotCoreRules.IsCoreUnique(item.uniqueID);
 
     /// <summary>Heorot’s Core or Volcanic Shaman’s Core. Naming, tooltips, roll protection and the Eternity Cache treat them alike.</summary>
-    internal static bool IsAnyCore(ItemData item) => IsCore(item) || VolcanicCore.IsCore(item) || LagonCore.IsCore(item) || EssenceOfTyranny.IsEssence(item);
+    internal static bool IsAnyCore(ItemData item) => IsCore(item) || VolcanicCore.IsCore(item) || LagonCore.IsCore(item) || GasparCore.IsCore(item) || AmalgamatedSoulstone.IsSoulstone(item) || UhkeirosMarrow.IsMarrow(item) || RahyehHeart.IsHeart(item) || DevotedEclipse.IsEclipse(item) || EssenceOfTyranny.IsEssence(item);
 
     private static string NameOf(ItemData item) => EssenceOfTyranny.IsEssence(item) ? EssenceOfTyrannyRules.Name
+        : AmalgamatedSoulstone.IsSoulstone(item) ? Core.Abomination.AmalgamatedSoulstoneRules.Name
+        : DevotedEclipse.IsEclipse(item) ? Core.Argentus.DevotedEclipseRules.Name
+        : RahyehHeart.IsHeart(item) ? Core.Rahyeh.RahyehHeartRules.Name
+        : UhkeirosMarrow.IsMarrow(item) ? Core.Uhkeiros.UhkeirosMarrowRules.Name
         : VolcanicCore.IsCore(item) ? Core.Volcanic.VolcanicCoreRules.Name
-        : LagonCore.IsCore(item) ? Core.Lagon.LagonCoreRules.Name : HeorotCoreRules.Name;
+        : LagonCore.IsCore(item) ? Core.Lagon.LagonCoreRules.Name
+        : GasparCore.IsCore(item) ? Core.Gaspar.GasparCoreRules.Name : HeorotCoreRules.Name;
 
     /// <summary>The unique tooltip text of either Core.</summary>
     private static string DescriptionOf(ItemData item, bool expanded) =>
         EssenceOfTyranny.IsEssence(item) ? EssenceOfTyranny.Description(item, expanded)
+        : AmalgamatedSoulstone.IsSoulstone(item) ? AmalgamatedSoulstone.Description(AmalgamatedSoulstone.MaskOf(item), expanded)
+        : DevotedEclipse.IsEclipse(item) ? DevotedEclipse.Description(DevotedEclipse.MaskOf(item), expanded)
+        : RahyehHeart.IsHeart(item) ? RahyehHeart.Description(RahyehHeart.MaskOf(item), expanded)
+        : UhkeirosMarrow.IsMarrow(item) ? UhkeirosMarrow.Description(UhkeirosMarrow.MaskOf(item), expanded)
         : VolcanicCore.IsCore(item) ? VolcanicCore.Description(VolcanicCore.MaskOf(item), expanded)
-        : LagonCore.IsCore(item) ? LagonCore.Description(LagonCore.MaskOf(item), expanded) : Description(MaskOf(item), expanded);
+        : LagonCore.IsCore(item) ? LagonCore.Description(LagonCore.MaskOf(item), expanded)
+        : GasparCore.IsCore(item) ? GasparCore.Description(GasparCore.MaskOf(item), expanded) : Description(MaskOf(item), expanded);
 
     /// <summary>
     /// The buffs this Core gives (1 Power, 2 Energy, 4 Defence). They are the item's one unique roll, set when the Core drops.
@@ -104,7 +114,7 @@ internal static class HeorotCore
         if (!announced && registrar.IsRegistered)
         {
             announced = true;
-            Main.logger_instance?.Msg("Registered Heorot’s Core: one unique whose buff combination is a protected roll on the item; boss-only drops.");
+            Main.logger_instance?.Msg("Registered Core of the Endless Winter: one unique whose buff combination is a protected roll on the item; boss-only drops.");
         }
     }
 
@@ -169,7 +179,7 @@ internal static class HeorotCore
             string backup = Path.Combine(folder, "HeorotCoreCacheRecovery-" + item.individualID + ".txt");
             if (!File.Exists(backup)) File.WriteAllText(backup, Convert.ToBase64String(item.GetID().ToArray()));
             if (!MoveCompletedCacheResult(cache.beforeMain, cache.after)) return;
-            Main.logger_instance?.Msg("Recovered completed Heorot’s Core " + item.individualID
+            Main.logger_instance?.Msg("Recovered completed Core of the Endless Winter " + item.individualID
                 + " into the Eternity Cache output; preserved the exact item and affixes.");
         }
         catch (Exception ex)
@@ -177,7 +187,7 @@ internal static class HeorotCore
             // A content-change callback can fail after a native insertion. Keep one copy.
             if (cache.beforeMain.content == source && cache.after.content?.data?.individualID == item.individualID)
                 cache.after.TryRemoveItem(cache.after.content, 1, Context.LOADING);
-            ErrorLog.Report(ex, "Heorot’s Core cache recovery");
+            ErrorLog.Report(ex, "Core of the Endless Winter cache recovery");
         }
     }
 
@@ -231,7 +241,7 @@ internal static class HeorotCore
     internal static ItemDataUnpacked Create(int mask, int legendaryPotential)
     {
         if (mask < 1 || mask > HeorotCoreRules.CombinationCount || !registrar.IsRegistered)
-            throw new InvalidOperationException("Heorot’s Core is not registered.");
+            throw new InvalidOperationException("Core of the Endless Winter is not registered.");
         if (legendaryPotential < 1 || legendaryPotential > 4) throw new ArgumentOutOfRangeException(nameof(legendaryPotential));
         var item = new ItemDataUnpacked
         {
@@ -251,13 +261,13 @@ internal static class HeorotCore
         var restored = new ItemDataUnpacked(item.GetID());
         if (!IsCore(restored) || restored.uniqueID != item.uniqueID || restored.legendaryPotential != legendaryPotential
             || MaskOf(restored) != mask)
-            throw new InvalidOperationException("Heorot’s Core did not survive native item serialization.");
+            throw new InvalidOperationException("Core of the Endless Winter did not survive native item serialization.");
         return item;
     }
 
     internal static string Inspect()
     {
-        if (!registrar.IsRegistered) return "Heorot's Core registration is pending or failed. Check the mod log.";
+        if (!registrar.IsRegistered) return "Core of the Endless Winter registration is pending or failed. Check the mod log.";
         var lines = new List<string>();
         var scaling = BossChanceGroup();
         foreach (int rarity in new[] { 0, 100, 300, 1000 })
@@ -295,6 +305,11 @@ internal static class HeorotCore
         internal double[] VariantWeights;
         internal VolcanicCore.DropPlan Volcanic;
         internal LagonCore.DropPlan Lagon;
+        internal GasparCore.DropPlan Gaspar;
+        internal AmalgamatedSoulstone.DropPlan Soulstone;
+        internal UhkeirosMarrow.DropPlan Marrow;
+        internal RahyehHeart.DropPlan Heart;
+        internal DevotedEclipse.DropPlan Eclipse;
     }
 
     internal static double[] DefaultVariantChances()
@@ -438,7 +453,8 @@ internal static class HeorotCore
             __state = null;
             try
             {
-                if (!registrar.IsRegistered && !VolcanicCore.IsRegistered && !LagonCore.IsRegistered) return;
+                if (!registrar.IsRegistered && !VolcanicCore.IsRegistered && !LagonCore.IsRegistered && !GasparCore.IsRegistered
+                    && !AmalgamatedSoulstone.IsRegistered && !UhkeirosMarrow.IsRegistered && !RahyehHeart.IsRegistered && !DevotedEclipse.IsRegistered) return;
                 if (!__instance.TryGetActor(out Actor enemy) || enemy.IsNullOrDestroyed() || enemy.isPlayerActor) return;
                 var player = Refs_Manager.player_data;
                 var zone = Refs_Manager.monolith_zone_manager;
@@ -451,7 +467,7 @@ internal static class HeorotCore
                 bool runKnown = run != null && !run.timeline.IsNullOrDestroyed() && run.difficultyIndex >= 0
                     && run.difficultyIndex < run.timeline.difficulties.Count;
                 int level;
-                bool heorotTimeline, volcanoTimeline, lagonTimeline;
+                bool heorotTimeline, volcanoTimeline, lagonTimeline, gasparTimeline, outcastsTimeline, dragonTimeline, blackSunTimeline, stolenLanceTimeline;
                 if (runKnown)
                 {
                     // A Core only drops from an EMPOWERED monolith boss at level 100 (the level is checked in the rules).
@@ -459,6 +475,11 @@ internal static class HeorotCore
                     heorotTimeline = run.timelineID == TimelineID.Heorot && run.IsEmpowered;
                     volcanoTimeline = run.timelineID == TimelineID.Volcano && run.IsEmpowered;
                     lagonTimeline = run.timelineID == TimelineID.Lagon && run.IsEmpowered;
+                    gasparTimeline = run.timelineID == TimelineID.Gaspar && run.IsEmpowered;
+                    outcastsTimeline = run.timelineID == TimelineID.UndeadAbom && run.IsEmpowered;
+                    dragonTimeline = run.timelineID == TimelineID.Dragons && run.IsEmpowered;
+                    blackSunTimeline = run.timelineID == TimelineID.VoidRahyeh && run.IsEmpowered;
+                    stolenLanceTimeline = run.timelineID == TimelineID.OsprixWithLance && run.IsEmpowered;
                 }
                 else
                 {
@@ -468,8 +489,13 @@ internal static class HeorotCore
                     heorotTimeline = TestingMode && actorName.IndexOf("Heorot Boss", StringComparison.OrdinalIgnoreCase) >= 0;
                     volcanoTimeline = VolcanicCore.TestingMode && IsShaman(actorName);
                     lagonTimeline = false;
+                    gasparTimeline = false;
+                    outcastsTimeline = false;
+                    dragonTimeline = false;
+                    blackSunTimeline = false;
+                    stolenLanceTimeline = false;
                     if (heorotNamed || IsShaman(actorName))
-                        Main.logger_instance?.Msg("Heorot’s Core: " + actorName + " died with no monolith run to read, so it cannot be shown to be an Empowered level-100 fight"
+                        Main.logger_instance?.Msg("Core of the Endless Winter: " + actorName + " died with no monolith run to read, so it cannot be shown to be an Empowered level-100 fight"
                             + ((heorotTimeline || volcanoTimeline) ? "; Testing is on, so it counts." : ". Turn on the Core's Testing toggle to allow this for tests."));
                 }
                 bool offline = !player.IsNullOrDestroyed() && player.IsOffline;
@@ -489,10 +515,50 @@ internal static class HeorotCore
                     __state = new DropContext { Lagon = lagon };
                     return;
                 }
+                // Gaspar’s Core, when the boss of an Empowered level-100 Gaspar monolith falls.
+                var gaspar = GasparCore.EvaluateDeath(enemy, offline, zone.isTimelineBossEncounter,
+                    gasparTimeline, level, text => Main.logger_instance?.Msg(text));
+                if (gaspar != null)
+                {
+                    __state = new DropContext { Gaspar = gaspar };
+                    return;
+                }
+                // Amalgamated Soulstone, when the boss of an Empowered level-100 Fall of the Outcasts monolith falls.
+                var soulstone = AmalgamatedSoulstone.EvaluateDeath(enemy, offline, zone.isTimelineBossEncounter,
+                    outcastsTimeline, level, text => Main.logger_instance?.Msg(text));
+                if (soulstone != null)
+                {
+                    __state = new DropContext { Soulstone = soulstone };
+                    return;
+                }
+                // Devoted Eclipse, when the boss of an Empowered level-100 The Stolen Lance monolith falls.
+                var eclipse = DevotedEclipse.EvaluateDeath(enemy, offline, zone.isTimelineBossEncounter,
+                    stolenLanceTimeline, level, text => Main.logger_instance?.Msg(text));
+                if (eclipse != null)
+                {
+                    __state = new DropContext { Eclipse = eclipse };
+                    return;
+                }
+                // Heart of Solarum, when the boss of an Empowered level-100 The Black Sun monolith falls.
+                var heart = RahyehHeart.EvaluateDeath(enemy, offline, zone.isTimelineBossEncounter,
+                    blackSunTimeline, level, text => Main.logger_instance?.Msg(text));
+                if (heart != null)
+                {
+                    __state = new DropContext { Heart = heart };
+                    return;
+                }
+                // Fossilized Marrow of Uhkeiros, when the boss of an Empowered level-100 Reign of Dragons monolith falls.
+                var marrow = UhkeirosMarrow.EvaluateDeath(enemy, offline, zone.isTimelineBossEncounter,
+                    dragonTimeline, level, text => Main.logger_instance?.Msg(text));
+                if (marrow != null)
+                {
+                    __state = new DropContext { Marrow = marrow };
+                    return;
+                }
                 if (droppedThisEncounter || !registrar.IsRegistered) return;
                 bool named = heorotNamed;
                 if (named)
-                    Main.logger_instance?.Msg("Heorot’s Core: " + enemy.gameObject.name + " died. isBoss=" + enemy.isBoss() + ", offline=" + offline
+                    Main.logger_instance?.Msg("Core of the Endless Winter: " + enemy.gameObject.name + " died. isBoss=" + enemy.isBoss() + ", offline=" + offline
                         + ", minion=" + enemy.IsMinionOfPlayer() + ", timelineBossEncounter=" + zone.isTimelineBossEncounter
                         + ", heorotTimeline=" + heorotTimeline + ", level=" + level
                         + ", alreadyDropped=" + droppedThisEncounter);
@@ -503,12 +569,12 @@ internal static class HeorotCore
                 double baseChance = HeorotCoreRules.CombinedChance(weights);
                 if (baseChance <= 0)
                 {
-                    Main.logger_instance?.Msg("Heorot’s Core: no drop, the combined chance is 0 (rates " + string.Join("/", weights) + ").");
+                    Main.logger_instance?.Msg("Core of the Endless Winter: no drop, the combined chance is 0 (rates " + string.Join("/", weights) + ").");
                     return;
                 }
                 double chance = direct ? baseChance : ScaledChance(baseChance);
                 bool dropped = random.NextDouble() < chance;
-                Main.logger_instance?.Msg("Heorot’s Core: drop chance " + chance + " (" + (direct ? "direct" : "scaled from " + baseChance)
+                Main.logger_instance?.Msg("Core of the Endless Winter: drop chance " + chance + " (" + (direct ? "direct" : "scaled from " + baseChance)
                     + ", rates " + string.Join("/", weights) + ") -> " + (dropped ? "drops" : "no drop"));
                 if (dropped)
                     __state = new DropContext { Position = enemy.position(), Corruption = CurrentCorruption(), Level = level, VariantWeights = weights };
@@ -540,10 +606,50 @@ internal static class HeorotCore
                     ModItemDrop.Drop(ground, player, core, __state.Lagon.Position);
                     return;
                 }
+                if (__state.Gaspar != null)
+                {
+                    if (GasparCore.AlreadyDropped) return;
+                    var core = GasparCore.Build(__state.Gaspar, text => Main.logger_instance?.Msg(text));
+                    GasparCore.Claim();
+                    ModItemDrop.Drop(ground, player, core, __state.Gaspar.Position);
+                    return;
+                }
+                if (__state.Eclipse != null)
+                {
+                    if (DevotedEclipse.AlreadyDropped) return;
+                    var eclipse = DevotedEclipse.Build(__state.Eclipse, text => Main.logger_instance?.Msg(text));
+                    DevotedEclipse.Claim();
+                    ModItemDrop.Drop(ground, player, eclipse, __state.Eclipse.Position);
+                    return;
+                }
+                if (__state.Heart != null)
+                {
+                    if (RahyehHeart.AlreadyDropped) return;
+                    var heart = RahyehHeart.Build(__state.Heart, text => Main.logger_instance?.Msg(text));
+                    RahyehHeart.Claim();
+                    ModItemDrop.Drop(ground, player, heart, __state.Heart.Position);
+                    return;
+                }
+                if (__state.Marrow != null)
+                {
+                    if (UhkeirosMarrow.AlreadyDropped) return;
+                    var marrow = UhkeirosMarrow.Build(__state.Marrow, text => Main.logger_instance?.Msg(text));
+                    UhkeirosMarrow.Claim();
+                    ModItemDrop.Drop(ground, player, marrow, __state.Marrow.Position);
+                    return;
+                }
+                if (__state.Soulstone != null)
+                {
+                    if (AmalgamatedSoulstone.AlreadyDropped) return;
+                    var soulstone = AmalgamatedSoulstone.Build(__state.Soulstone, text => Main.logger_instance?.Msg(text));
+                    AmalgamatedSoulstone.Claim();
+                    ModItemDrop.Drop(ground, player, soulstone, __state.Soulstone.Position);
+                    return;
+                }
                 if (droppedThisEncounter) return;
                 int count = HeorotCoreRules.WeightedTier(random.NextDouble(), __state.VariantWeights);
                 int mask = HeorotCoreRules.MaskForVariant(count, random.Next(3));
-                Main.logger_instance?.Msg("Heorot’s Core: creating a " + count + "-buff Core (buffs " + mask + ").");
+                Main.logger_instance?.Msg("Core of the Endless Winter: creating a " + count + "-buff Core (buffs " + mask + ").");
                 var item = Create(mask, 1);
                 int lp = item.RollLegendaryPotential(UniqueList.getUnique(HeorotCoreRules.UniqueId),
                     1, __state.Level, __state.Corruption, 1, out _, 1);

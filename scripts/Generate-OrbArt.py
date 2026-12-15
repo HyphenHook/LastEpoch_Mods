@@ -8,7 +8,7 @@ import os
 import numpy as np
 from PIL import Image, ImageFilter
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'LastEpoch_Hud', 'Assets', 'Generated')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'LastEpoch_Hud', 'Assets', 'Generated', 'Orbs')
 os.makedirs(OUT, exist_ok=True)
 
 

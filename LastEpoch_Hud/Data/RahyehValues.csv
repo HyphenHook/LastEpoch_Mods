@@ -1,0 +1,13 @@
+# Heart of Solarum (Rahyeh) buffs: the named numbers used by custom code. Embedded at compile time; edit here and rebuild.
+Name,Value,Note
+FireLeech,0.006,Rahyeh's Glory: share of Fire damage dealt that is leeched as Health (0.006 = 0.6%)
+IgniteAttackersChance,1,Rahyeh's Endless Sky: chance to Ignite an attacker when you are hit (1 = 100%; the part above 100% is a chance of a second stack)
+IgniteDamagePerResistance,50,Rahyeh's Endless Sky: Fire damage each of those Ignites carries per 1% of your UNCAPPED Fire Resistance (50 = 3750 Fire damage at 75% resistance)
+GroundSeconds,2,Rahyeh's Sunfall: seconds a patch of Solar Ground burns
+GroundMax,8,Rahyeh's Sunfall: most patches at once (the oldest goes first)
+GroundRadius,1.2,Rahyeh's Sunfall: radius of a patch in metres
+GroundIgniteInterval,3,Rahyeh's Sunfall: seconds between the Ignites of an enemy standing on Solar Ground (the first is at once)
+GroundSpacing,1.2,Rahyeh's Sunfall: metres walked between patches
+CombustionDamage,400,Solar Combustion: Fire damage of one burn before your bonuses (it scales like an Ignite)
+CombustionSeconds,2,Solar Combustion: how long one burn lasts; it is renewed while the enemy stays on the ground and runs its full time after it leaves
+CombustionResistance,0.1,Solar Combustion: Fire Resistance taken from the enemy (0.1 = 10%)

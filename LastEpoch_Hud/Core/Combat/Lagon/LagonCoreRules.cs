@@ -10,12 +10,12 @@ namespace LastEpoch_Hud.Scripts.Core.Lagon;
 /// </summary>
 public static class LagonCoreRules
 {
-    public const string Name = "Lagon’s Core";
+    public const string Name = "Coralized Stormpearl";
     public const ushort UniqueId = 521;
     public const int TimelineLevel = 100;
 
     public static double DropChance => Math.Clamp(Tunables.Get("LagonCore.DropChance", .05), 0, 1);
-    public static double[] VariantWeights => Tunables.Series("LagonCore.VariantWeight", new[] { 75d, 20d, 5d });
+    public static double[] VariantWeights => Tunables.Series("LagonCore.VariantWeight", new[] { 80d, 15d, 5d });
 
     public static bool IsCoreUnique(int uniqueId) => uniqueId == UniqueId;
 

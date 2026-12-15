@@ -10,14 +10,14 @@ namespace LastEpoch_Hud.Scripts.Core.Volcanic;
 /// </summary>
 public static class VolcanicCoreRules
 {
-    public const string Name = "Volcanic Shaman’s Core";
+    public const string Name = "Hellflame Cataclysm";
     public const ushort UniqueId = 520;
     /// <summary>The Immortal Shamans: Bhuldar, Herkir and Logi. The Core drops when all three are down.</summary>
     public const int BossCount = 3;
     public const int TimelineLevel = 100;
 
     public static double DropChance => Math.Clamp(Tunables.Get("VolcanicCore.DropChance", .05), 0, 1);
-    public static double[] VariantWeights => Tunables.Series("VolcanicCore.VariantWeight", new[] { 75d, 20d, 5d });
+    public static double[] VariantWeights => Tunables.Series("VolcanicCore.VariantWeight", new[] { 80d, 15d, 5d });
 
     public static bool IsCoreUnique(int uniqueId) => uniqueId == UniqueId;
 

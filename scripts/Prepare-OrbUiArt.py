@@ -11,8 +11,12 @@ import numpy as np
 from PIL import Image
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'LastEpoch_Hud', 'Assets', 'Source')
-OUT = os.path.join(os.path.dirname(__file__), '..', 'LastEpoch_Hud', 'Assets', 'Generated')
-os.makedirs(OUT, exist_ok=True)
+GENERATED = os.path.join(os.path.dirname(__file__), '..', 'LastEpoch_Hud', 'Assets', 'Generated')
+OUT = os.path.join(GENERATED, 'Orbs')
+FORGE = os.path.join(GENERATED, 'AdvancedForge')
+SHARED = os.path.join(GENERATED, 'Shared')
+for folder in (OUT, FORGE, SHARED):
+    os.makedirs(folder, exist_ok=True)
 
 
 def load(name):
@@ -40,10 +44,10 @@ for state in ('empty', 'hover', 'filled'):
 frame = load('Ornate Violet Crystal Slot Frame.png')
 frame = frame.crop(frame.getchannel('A').getbbox())  # the faint tips of the spikes count here
 frame = frame.resize((int(frame.width * 560 / frame.height), 560), Image.LANCZOS)
-frame.save(os.path.join(OUT, 'forge_slot_frame.png'))
+frame.save(os.path.join(FORGE, 'forge_slot_frame.png'))
 button = crop(load('Ornate Violet Crystal Button Frame.png'))
 button = button.resize((600, int(button.height * 600 / button.width)), Image.LANCZOS)
-button.save(os.path.join(OUT, 'forge_button_frame.png'))
+button.save(os.path.join(FORGE, 'forge_button_frame.png'))
 
 # a grey orb for when there are none, and a soft purple glow for the selected one
 orb = Image.open(os.path.join(OUT, 'orb_encapsulation.png')).convert('RGBA')
@@ -61,5 +65,5 @@ glow[..., 0] = 0.62
 glow[..., 1] = 0.32
 glow[..., 2] = 1.0
 glow[..., 3] = a
-Image.fromarray((glow * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'glow_violet.png'))
+Image.fromarray((glow * 255).astype(np.uint8), 'RGBA').save(os.path.join(SHARED, 'glow_violet.png'))
 print('done')

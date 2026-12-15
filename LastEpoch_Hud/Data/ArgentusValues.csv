@@ -1,0 +1,4 @@
+# Devoted Eclipse numbers that no native stat can express.
+Name,Value,Note
+PhysicalAsExtraFire,0.05,Power of Solarum: share of a hit's Physical Damage gained as extra Fire Damage
+PhysicalAsExtraCold,0.05,Fragment of Heorot: share of a hit's Physical Damage gained as extra Cold Damage

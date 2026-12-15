@@ -15,6 +15,9 @@ internal static class Character_SelfDamage
     private static readonly AT[] Tags = { AT.Physical, AT.Fire, AT.Cold, AT.Lightning, AT.Necrotic, AT.Void, AT.Poison };
     private static int logged;
 
+    /// <summary>The length of a hit’s damage array, one entry per damage type.</summary>
+    internal static int TypeCount => SelfDamageRules.Types.Length;
+
     /// <summary>Hits the character once. Returns what happened, for the page to show.</summary>
     internal static string Hit(int type, bool percentOfMaxLife, float value)
     {

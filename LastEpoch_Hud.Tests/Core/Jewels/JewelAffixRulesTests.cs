@@ -71,17 +71,6 @@ public sealed class JewelAffixRulesTests
         Assert.True(JewelAffixRules.TakenAsIdStart + 6 <= JewelAffixRules.MaximumPackedAffixId);
     }
 
-    [Fact]
-    public void DifferentExtraDamageTypesCannotFeedEachOther()
-    {
-        float[] damage = { 100, 20, 0, 0, 0, 0, 0 };
-        float[] fractions = { 0, .10f, .20f, 0, 0, 0, 0 };
-        JewelAffixRules.ApplyExtraDamage(damage, fractions);
-        Assert.Equal(100, damage[0]);
-        Assert.Equal(32, damage[1]);
-        Assert.Equal(24, damage[2]);
-    }
-
     [Theory]
     [InlineData(0f)]
     [InlineData(1f)]

@@ -6,7 +6,7 @@ namespace LastEpoch_Hud.Scripts.Core.Heorot;
 
 public static class HeorotCoreRules
 {
-    public const string Name = "Heorot’s Core";
+    public const string Name = "Core of the Endless Winter";
     /// <summary>The one unique every Heorot's Core is. Which buffs it gives is a roll stored on the item.</summary>
     public const ushort UniqueId = 507;
     public const int CombinationCount = 7;
@@ -24,7 +24,7 @@ public static class HeorotCoreRules
         return Math.Clamp(total / 100, 0, 1);
     }
     public static double DropChance => Math.Clamp(Tunables.Get("HeorotCore.DropChance", .05), 0, 1);
-    public static double[] VariantWeights => Tunables.Series("HeorotCore.VariantWeight", new[] { 75d, 20d, 5d });
+    public static double[] VariantWeights => Tunables.Series("HeorotCore.VariantWeight", new[] { 80d, 15d, 5d });
 
     public static bool IsCoreUnique(int uniqueId) => uniqueId == UniqueId;
 

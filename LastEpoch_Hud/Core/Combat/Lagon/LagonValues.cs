@@ -26,8 +26,8 @@ public static class LagonValues
     /// <summary>Lagon’s Tempest: the share of a hit that echoes when the target is at its maximum Shock stacks (0.3 = 30%).</summary>
     public static float EchoShare => Math.Max(0f, Get(EchoShareName, .3f));
 
-    /// <summary>Lagon’s Conduit: the share of Lightning damage dealt that comes back as Ward (0.02 = 2%).</summary>
-    public static float LeechedWardShare => Math.Max(0f, Get(LeechedWardShareName, .02f));
+    /// <summary>Lagon’s Conduit: the share of Lightning damage dealt that comes back as Ward (0.006 = 0.6%).</summary>
+    public static float LeechedWardShare => Math.Max(0f, Get(LeechedWardShareName, .006f));
 
     /// <summary>Lagon’s Conduit: how far from the wearer enemies are made Critically Vulnerable, in metres.</summary>
     public static float CriticalVulnerabilityRange => Math.Max(0f, Get(CriticalVulnerabilityRangeName, 10f));

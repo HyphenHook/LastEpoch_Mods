@@ -105,16 +105,6 @@ public static class JewelAffixRules
         return (value, value);
     }
 
-    /// <summary>All extra damage types use the original total, never the previously added extras.</summary>
-    public static void ApplyExtraDamage(float[] damage, float[] fractions)
-    {
-        if (damage == null || damage.Length < 7 || fractions == null || fractions.Length < 7)
-            throw new ArgumentException("Seven native damage types are required.");
-        float original = 0;
-        for (int i = 0; i < 7; i++) original += Math.Max(0, damage[i]);
-        for (int i = 0; i < 7; i++) damage[i] += original * fractions[i];
-    }
-
     /// <summary>Recover a portion of an instance while preserving its total under rate changes.</summary>
     public static float RecoverLeech(ref float remaining, ref float baseSeconds, float deltaTime, float increasedRate)
     {

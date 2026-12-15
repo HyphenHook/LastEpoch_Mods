@@ -1,0 +1,9 @@
+# The Fossilized Marrow of Uhkeiros numbers no native stat can express. Embedded in the mod at compile time, so edit here and rebuild.
+Name,Value,Note
+SoulpinStacks,6,Soulpin stacks an enemy holds before they burst
+SoulpinSeconds,10,How long the stacks last after the latest one
+SoulpinCooldown,3,Seconds after a burst before the same enemy can be given Soulpin stacks again
+HealthSharePerStack,0.0003,Share of the enemy's maximum Health each consumed stack deals before bonuses (0.0003 = 0.03%)
+KillHealShare,0.04,Share of maximum Health a kill restores with Undeath (0.04 = 4%)
+ExtraMinions,2,Extra minions each limited summon skill may have with Harvest
+ExtraTotems,2,Extra totems each limited totem skill may have with Harvest

@@ -1,0 +1,15 @@
+# Devoted Eclipse (God Hunter Argentus) buffs: the native stats each buff grants. These numbers are embedded in the mod at compile time, so edit them here and rebuild.
+# Buff = Solarum, Heorot or Osprix (Power of Solarum, Fragment of Heorot, Arrogance of Osprix). Kind = Added | Increased | AilmentChance.
+# Value: Added is a flat amount (resistances are fractions, 0.3 = 30%); Increased and chances are fractions (0.25 = 25%).
+# The extra Fire and Cold damage from Physical is in ArgentusValues.csv.
+Buff,Kind,Property,Tags,Value
+Solarum,Increased,Damage,Fire,0.25
+Solarum,AilmentChance,Ignite,None,0.5
+Solarum,Added,FireResistance,None,0.3
+Heorot,Increased,Damage,Cold,0.25
+Heorot,AilmentChance,Frostbite,None,0.5
+Heorot,Added,ColdResistance,None,0.3
+Osprix,Increased,Health,None,0.15
+Osprix,Increased,Mana,None,0.1
+Osprix,Increased,Damage,Physical,0.2
+Osprix,Increased,WardDecayThreshold,None,0.1

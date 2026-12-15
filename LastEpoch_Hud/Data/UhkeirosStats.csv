@@ -1,0 +1,11 @@
+# Fossilized Marrow of Uhkeiros buffs: the native stats each buff grants. These numbers are embedded in the mod at compile time, so edit them here and rebuild.
+# Buff = Blight, Harvest or Undeath. Kind = Added | Increased | AilmentChance | MoreAgainst.
+# Value: Added is a flat amount (resistances are fractions, 0.45 = 45%); Increased and chances are fractions (0.2 = 20%).
+Buff,Kind,Property,Tags,Value
+Blight,Added,Damage,Necrotic,30
+Blight,Increased,Damage,Necrotic,0.2
+Harvest,AilmentChance,NecroticResShred,None,0.35
+Harvest,AilmentChance,Damned,None,0.65
+Harvest,Added,MaximumCompanions,None,2
+Undeath,Added,NecroticResistance,None,0.45
+Undeath,Increased,HealthRegen,None,0.5

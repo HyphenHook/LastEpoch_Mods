@@ -1,6 +1,6 @@
-# Volcanic Shaman's Core buffs: the named numbers used by custom code. Embedded at compile time; edit here and rebuild.
+# Volcanic Shaman's buffs: the named numbers used by custom code. Embedded at compile time; edit here and rebuild.
 Name,Value,Note
-FireLeech,0.02,Logi's Hunger: share of Fire damage dealt that is leeched as Health (0.02 = 2%)
-NecroticLeech,0.02,Logi's Hunger: share of Necrotic damage dealt that is leeched as Health (0.02 = 2%)
-IgniteAttackersChance,1,Herkir's Vessel: chance to Ignite an attacker when you are hit (1 = 100%; the part above 100% is a chance of a second stack)
-IgniteDamagePerResistance,50,Herkir's Vessel: Fire damage each of those Ignites carries per 1% of your UNCAPPED Fire Resistance (50 = 3750 Fire damage at 75% resistance)
+NecroticLeech,0.006,Logi's Hunger: share of Necrotic damage dealt that is leeched as Health (0.006 = 0.6%)
+WitchfireRadius,10,Herkir's Vessel: metres around you in which enemies that are both Damned and Ignited are given Witchfire
+WitchfireInterval,3,Herkir's Vessel: seconds before the same enemy is given another stack
+WitchfireExtraStacks,1,Herkir's Vessel: added to the most Witchfire stacks an enemy can hold

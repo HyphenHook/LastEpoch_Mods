@@ -27,6 +27,8 @@ internal sealed class NativeBuffSetDefinition
     public Action<IReadOnlyDictionary<string, float>> SetValues;
     /// <summary>The wording of the lines no native stat can express, for the buff at this index.</summary>
     public Func<int, IEnumerable<string>> CustomLines = _ => Array.Empty<string>();
+    /// <summary>Lines left out of the buff icon’s hover; they still show on the item.</summary>
+    public Func<string, bool> InHover = _ => true;
 }
 
 /// <summary>
@@ -83,9 +85,11 @@ internal sealed class NativeBuffSet
     {
         text = null;
         if (!TryKind((int)ailment.id, out int index) || descriptions[index] == null) return false;
-        text = descriptions[index];
+        text = Hover(index);
         return true;
     }
+
+    private string Hover(int index) => string.Join("\n", descriptions[index].Split('\n').Where(definition.InHover));
 
     private IEnumerable<HeorotStatRow> RowsFor(int index) => statRows.Where(r =>
         string.Equals(r.Buff, definition.Buffs[index], StringComparison.OrdinalIgnoreCase));
@@ -130,7 +134,7 @@ internal sealed class NativeBuffSet
             var fallback = AilmentList.getAilment(AilmentID.Frenzy);
             LoadData();
             for (int i = 0; i < ailments.Length; i++)
-                if (!RowsFor(i).Any()) throw new InvalidOperationException(definition.StatsFile + " has no stats for " + definition.Buffs[i] + ".");
+                if (!RowsFor(i).Any() && !definition.CustomLines(i).Any()) throw new InvalidOperationException(definition.StatsFile + " has no stats for " + definition.Buffs[i] + ".");
             BuildDescriptions();
             for (int i = 0; i < ailments.Length; i++)
             {
@@ -141,7 +145,7 @@ internal sealed class NativeBuffSet
                 ailment.id = Id(i);
                 ailment.displayName = definition.DisplayNames[i];
                 ailment.instanceName = name;
-                ailment.description = Core.Heorot.BuffHoverText.Description(descriptions[i]); // hover: no numbers
+                ailment.description = Core.Heorot.BuffHoverText.Description(Hover(i)); // hover: no numbers
                 // Reference unit only. Applications supply their own duration (a worn Core applies it without end).
                 ailment.duration = 1f;
                 ailment.maxInstances = 1;

@@ -108,11 +108,11 @@ internal static class HudNavigation
             HudSectionId.BossDrops,
             "Boss Drop",
             true,
-            Page(HudPageId.BossDropsHeorot, "Heorot’s Core", BossDropsHeorotPage.Build,
+            Page(HudPageId.BossDropsHeorot, "Core of the Endless Winter", BossDropsHeorotPage.Build,
                 BossDropsHeorotPage.Show, BossDropsHeorotPage.Hide, BossDropsHeorotPage.Refresh),
             Page(HudPageId.BossDropsHeorotEffects, "Heorot’s Effects", BossDropsHeorotEffectsPage.Build,
                 BossDropsHeorotEffectsPage.Show, BossDropsHeorotEffectsPage.Hide, BossDropsHeorotEffectsPage.Refresh),
-            Page(HudPageId.BossDropsVolcanic, "Volcanic Shaman’s Core", BossDropsVolcanicPage.Build,
+            Page(HudPageId.BossDropsVolcanic, "Hellflame Cataclysm", BossDropsVolcanicPage.Build,
                 BossDropsVolcanicPage.Show, BossDropsVolcanicPage.Hide, BossDropsVolcanicPage.Refresh),
             Page(HudPageId.BossDropsVolcanicEffects, "Volcanic Shaman’s Effects", BossDropsVolcanicEffectsPage.Build,
                 BossDropsVolcanicEffectsPage.Show, BossDropsVolcanicEffectsPage.Hide, BossDropsVolcanicEffectsPage.Refresh)

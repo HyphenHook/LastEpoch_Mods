@@ -11,6 +11,23 @@ namespace LastEpoch_Hud.Scripts.Core.Heorot;
 public static class BuffHoverText
 {
     private static readonly Regex Number = new(@"[+\-]?\d+(?:[.,]\d+)?%?", RegexOptions.Compiled);
+    // Phrases that would not read without their number.
+    private static readonly (Regex Pattern, string Text)[] Phrases =
+    {
+        // Lagon’s lines do not read at all without their numbers, so the hover words them afresh.
+        (new(@"^Hits against enemies at maximum Shock stacks echo .*$", RegexOptions.Compiled), "Hits on fully Shocked enemies echo"),
+        (new(@"^Every .*apply Critical Vulnerability .*$", RegexOptions.Compiled), "Applies Critical Vulnerability to nearby enemies"),
+        (new(@"^Gain \S+ Ward per .*Lightning Resistance .*$", RegexOptions.Compiled), "Gain Ward from your Lightning Resistance when hit by Lightning"),
+        // Flat damage: "+40 Cold Damage" reads "Added Cold Damage", not just "Cold Damage".
+        (new(@"^\+\d+(?:\.\d+)? (?=(?:\w+ )?Damage$)", RegexOptions.Compiled), "Added "),
+        (new(@"^\+\d+ (?=maximum )", RegexOptions.Compiled | RegexOptions.IgnoreCase), "Added "),
+        (new(@"\bKills restore \d+(?:\.\d+)?% of\b", RegexOptions.Compiled), "Kills restore a percentage of"),
+        (new(@"^\d+(?:\.\d+)?% chance to Ignite attackers for .*$", RegexOptions.Compiled), "Ignites attackers, harder with more Fire Resistance"),
+        (new(@"^Every \d+(?:\.\d+)? seconds, ", RegexOptions.Compiled), ""),
+        (new(@"\bafter \d+(?:\.\d+)? seconds\b", RegexOptions.Compiled), "after a delay"),
+        (new(@"\bhave -\d+(?:\.\d+)?%", RegexOptions.Compiled), "have reduced"),
+        (new(@"\bGain \d+(?:\.\d+)?% of\b", RegexOptions.Compiled), "Gain a percentage of"),
+    };
     private static readonly Regex Spaces = new(@"\s{2,}", RegexOptions.Compiled);
 
     /// <summary>One line without its numbers.</summary>
@@ -18,6 +35,8 @@ public static class BuffHoverText
     {
         if (string.IsNullOrWhiteSpace(line))
             return "";
+        foreach (var (pattern, replacement) in Phrases)
+            line = pattern.Replace(line, replacement);
         string text = Number.Replace(line, "");
         text = Spaces.Replace(text, " ").Trim();
         // "20% of Fire damage dealt is leeched" leaves "of Fire damage ..."

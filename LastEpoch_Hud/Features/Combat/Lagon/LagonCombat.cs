@@ -35,11 +35,6 @@ internal static class LagonCombat
                 float lightning = __0.damage[LightningIndex];
                 GroundingWard(target, __3, lightning);
                 if (__3.IsNullOrDestroyed() || __3 == target) return;
-                if (LagonBuffs.IsActive(__3, LagonBuffKind.Conduit) && !__3.protection.IsNullOrDestroyed())
-                {
-                    float ward = LagonValues.LeechedWard(lightning);
-                    if (ward > 0) __3.protection.GainWard(ward);
-                }
                 if (LagonBuffs.IsActive(__3, LagonBuffKind.Tempest))
                 {
                     bool maximum = AtMaximumShock(target);
@@ -176,6 +171,7 @@ internal static class LagonCombat
     internal static void Tick()
     {
         ApplyDueEchoes();
+        Leech.TypedLeech.Tick();
         var player = Refs_Manager.player_actor;
         if (!LagonBuffs.Registered || player.IsNullOrDestroyed() || Time.time < nextPulse) return;
         if (!LagonBuffs.IsActive(player, LagonBuffKind.Conduit)) return;
@@ -198,5 +194,6 @@ internal static class LagonCombat
         nextPulse = 0f;
         pendingEchoes.Clear();
         EchoBlasts.Clear();
+        Leech.TypedLeech.Reset();
     }
 }

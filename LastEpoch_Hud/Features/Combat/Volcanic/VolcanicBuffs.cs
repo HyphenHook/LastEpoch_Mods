@@ -57,7 +57,7 @@ internal static class VolcanicBuffs
     {
         text = null;
         if (!TryKind((int)ailment.id, out var kind) || descriptions[(int)kind] == null) return false;
-        text = descriptions[(int)kind];
+        text = Hover(descriptions[(int)kind]);
         return true;
     }
 
@@ -76,16 +76,17 @@ internal static class VolcanicBuffs
 
     private static string Percent(float fraction) => HeorotBuffs.Number(fraction * 100f);
 
+    private static string Hover(string description) => Core.Heorot.BuffHoverText.Description(description);
+
     // The lines no native stat can express. Their numbers come from VolcanicValues.csv.
     private static string[] CustomLines(VolcanicBuffKind kind) => kind switch
     {
-        VolcanicBuffKind.Hunger => new[]
+        VolcanicBuffKind.Vessel => new[]
         {
-            Percent(VolcanicValues.FireLeech) + "% of Fire damage dealt is leeched as Health.",
-            Percent(VolcanicValues.NecroticLeech) + "% of Necrotic damage dealt is leeched as Health.",
+            "Damned and Ignited enemies within " + HeorotBuffs.Number(VolcanicValues.WitchfireRadius) + " metres are inflicted with Witchfire",
+            "+" + VolcanicValues.WitchfireExtraStacks + " maximum Witchfire stacks",
         },
-        VolcanicBuffKind.Vessel => new[] { Percent(VolcanicValues.IgniteAttackersChance) + "% chance to Ignite attackers for "
-            + HeorotBuffs.Number(VolcanicValues.IgniteDamagePerResistance) + " Fire damage per 1% uncapped Fire Resistance." },
+        VolcanicBuffKind.Hunger => new[] { Percent(VolcanicValues.NecroticLeech) + "% of Necrotic Damage is Leeched as Health" },
         _ => Array.Empty<string>(),
     };
 
@@ -135,7 +136,7 @@ internal static class VolcanicBuffs
                 ailment.id = Id(kind);
                 ailment.displayName = names[i];
                 ailment.instanceName = "Volcanic_" + kind;
-                ailment.description = Core.Heorot.BuffHoverText.Description(descriptions[i]); // hover: no numbers
+                ailment.description = Hover(descriptions[i]); // hover: no numbers
                 // Reference unit only. Applications supply their own duration (a worn Core applies it without end).
                 ailment.duration = 1f;
                 ailment.maxInstances = 1;
@@ -226,7 +227,8 @@ internal static class VolcanicBuffs
                 + "\nNative added Shred Fire Resistance chance: " + stats.GetTotalAdded(SP.AilmentChance, AT.None, (byte)AilmentID.FireResShred, 0, false)
                 + "\nUncapped Fire Resistance (used by Herkir’s Vessel): " + HeorotCombat.UncappedFireResistance(actor)
                 + "\nNative added Fire Resistance: " + stats.GetTotalAdded(SP.FireResistance, AT.None, 0, 0, false)
-                + "\nNative added Necrotic Resistance: " + stats.GetTotalAdded(SP.NecroticResistance, AT.None, 0, 0, false);
+                + "\nNative added Necrotic Damage: " + stats.GetTotalAdded(SP.Damage, AT.Necrotic, 0, 0, false)
+                + "\n" + Witchfire.Inspect();
         }
         return result;
     }

@@ -1,4 +1,5 @@
 using System;
+using LastEpoch_Hud.Scripts.Mods.Diagnostics;
 using LastEpoch_Hud.Application.Runtime;
 using LastEpoch_Hud.Core.Runtime;
 using LastEpoch_Hud.Presentation.Overlays;
@@ -6,6 +7,11 @@ using LastEpoch_Hud.Scripts;
 using LastEpoch_Hud.Scripts.Dev;
 using LastEpoch_Hud.Scripts.Mods.Character.Heorot;
 using LastEpoch_Hud.Scripts.Mods.Character.Lagon;
+using LastEpoch_Hud.Scripts.Mods.Character.Abomination;
+using LastEpoch_Hud.Scripts.Mods.Character.Uhkeiros;
+using LastEpoch_Hud.Scripts.Mods.Character.Rahyeh;
+using LastEpoch_Hud.Scripts.Mods.Character.Argentus;
+using LastEpoch_Hud.Scripts.Mods.Character.Gaspar;
 using LastEpoch_Hud.Scripts.Mods.Character.Volcanic;
 using LastEpoch_Hud.Scripts.Mods.Economy;
 using LastEpoch_Hud.Scripts.Mods.Items.Accessories;
@@ -52,16 +58,35 @@ public static class ModComposition
             ModuleActions.Tick("Volcanic.Buffs", VolcanicBuffs.Tick),
             ModuleActions.Tick("Frenzy.Charges", Scripts.Mods.Character.Frenzy.FrenzyCharges.Tick),
             ModuleActions.Tick("Lagon.Buffs", LagonBuffs.Tick),
+            ModuleActions.Tick("Gaspar.Buffs", GasparBuffs.Tick),
+            ModuleActions.Tick("Abomination.Buffs", AbominationBuffs.Tick),
+            ModuleActions.Tick("Uhkeiros.Buffs", UhkeirosBuffs.Tick),
+            ModuleActions.Tick("Rahyeh.Buffs", RahyehBuffs.Tick),
+            ModuleActions.Tick("Argentus.Buffs", ArgentusBuffs.Tick),
             ModuleActions.Tick("Frenzy.ChargeEffects", FrenzyChargeEffects.Tick),
             ModuleActions.Tick("Catalog.HeorotCore", HeorotCore.EnsureRegistered),
             ModuleActions.Tick("Catalog.VolcanicCore", VolcanicCore.EnsureRegistered),
             ModuleActions.Tick("Catalog.LagonCore", LagonCore.EnsureRegistered),
+            ModuleActions.Tick("Catalog.GasparCore", GasparCore.EnsureRegistered),
+            ModuleActions.Tick("Catalog.AmalgamatedSoulstone", AmalgamatedSoulstone.EnsureRegistered),
+            ModuleActions.Tick("Catalog.UhkeirosMarrow", UhkeirosMarrow.EnsureRegistered),
+            ModuleActions.Tick("Catalog.RahyehHeart", RahyehHeart.EnsureRegistered),
+            ModuleActions.Tick("Catalog.DevotedEclipse", DevotedEclipse.EnsureRegistered),
             ModuleActions.Tick("Catalog.EssenceOfTyranny", EssenceOfTyranny.EnsureRegistered),
             ModuleActions.Tick("Heorot.Combat", HeorotCombat.Tick),
             ModuleActions.Tick("Heorot.Aura", HeorotAuraEffects.Tick),
             ModuleActions.Tick("Volcanic.Aura", VolcanicAuraEffects.Tick),
+            ModuleActions.Tick("Rahyeh.Effects", RahyehEffects.Tick),
+            ModuleActions.Tick("Argentus.Effects", ArgentusEffects.Tick),
             ModuleActions.Tick("Lagon.Aura", LagonAuraEffects.Tick),
             ModuleActions.Tick("Lagon.EchoBlast", LagonEchoBlast.Tick),
+            ModuleActions.Tick("Gaspar.VisualAura", GasparAuraEffects.Tick),
+            ModuleActions.Tick("Abomination.VisualAura", AbominationAuraEffects.Tick),
+            ModuleActions.Tick("Gaspar.Burst", GasparBurstEffects.Tick),
+            ModuleActions.Tick("Uhkeiros.SoulpinStrike", SoulpinStrikeEffects.Tick),
+            ModuleActions.Tick("Uhkeiros.VisualAura", UhkeirosAuraEffects.Tick),
+            ModuleActions.Tick("Gaspar.BarrierHud", GasparBarrierHud.Tick),
+            ModuleActions.Tick("Diagnostics.StutterWatch", () => StutterWatch.Tick(Runtime)),
             ModuleActions.Tick("Art.Preload", Presentation.Crafting.Shared.ArtPreloader.Tick),
             ModuleActions.Tick("Crafting.Prebuild", Presentation.Crafting.Shared.CraftingPrebuild.Tick),
             ModuleActions.Tick("Bazaar.Market", OfflineBazaarMarket.Tick),
@@ -74,8 +99,18 @@ public static class ModComposition
             ModuleActions.Tick("Equipment.Accessories", AccessoryStore.Tick),
             ModuleActions.Tick("Heorot.Core", HeorotCore.Tick),
             ModuleActions.Tick("Volcanic.Core", VolcanicCore.Tick),
+            ModuleActions.Tick("Rahyeh.Ground", SunfallGround.Tick),
+            ModuleActions.Tick("Volcanic.Witchfire", Witchfire.Tick),
             ModuleActions.Tick("Lagon.Core", LagonCore.Tick),
             ModuleActions.Tick("Lagon.Combat", LagonCombat.Tick),
+            ModuleActions.Tick("Gaspar.Core", GasparCore.Tick),
+            ModuleActions.Tick("Abomination.Soulstone", AmalgamatedSoulstone.Tick),
+            ModuleActions.Tick("Uhkeiros.Marrow", UhkeirosMarrow.Tick),
+            ModuleActions.Tick("Rahyeh.Heart", RahyehHeart.Tick),
+            ModuleActions.Tick("Argentus.Eclipse", DevotedEclipse.Tick),
+            ModuleActions.Tick("Uhkeiros.Combat", UhkeirosCombat.Tick),
+            ModuleActions.Tick("Gaspar.Combat", GasparCombat.Tick),
+            ModuleActions.Tick("Gaspar.Aura", GasparAura.Tick),
             ModuleActions.Tick("Heorot.EssenceOfTyranny", EssenceOfTyranny.Tick),
             ModuleActions.Tick("Equipment.BaseTypePoc", EquipmentBaseTypePoc.Tick),
             ModuleActions.Tick("Login.OfflineOnly", Login_OfflineOnly.Tick),
@@ -86,21 +121,39 @@ public static class ModComposition
             ModuleActions.SceneUnloaded("Scenes.Unloaded", (_, _) => UpdateScene()),
             ModuleActions.SceneUnloaded("Heorot.AuraCleanup", (_, _) => HeorotAuraEffects.Clear()),
             ModuleActions.SceneUnloaded("Volcanic.AuraCleanup", (_, _) => VolcanicAuraEffects.Clear()),
+            ModuleActions.SceneUnloaded("Rahyeh.Cleanup", (_, _) => { RahyehHeart.Reset(); SunfallGround.Reset(); RahyehEffects.Clear(); }),
+            ModuleActions.SceneUnloaded("Argentus.Cleanup", (_, _) => { DevotedEclipse.Reset(); ArgentusEffects.Clear(); }),
             ModuleActions.SceneUnloaded("Lagon.AuraCleanup", (_, _) => LagonAuraEffects.Clear()),
+            ModuleActions.SceneUnloaded("Gaspar.AuraCleanup", (_, _) => GasparAuraEffects.Clear()),
+            ModuleActions.SceneUnloaded("Abomination.AuraCleanup", (_, _) => AbominationAuraEffects.Clear()),
             ModuleActions.SceneUnloaded("Frenzy.ChargeEffectsCleanup", (_, _) => FrenzyChargeEffects.Clear()),
             ModuleActions.SceneUnloaded("Heorot.CoreCleanup", (_, _) => HeorotCore.Reset()),
-            ModuleActions.SceneUnloaded("Volcanic.CoreCleanup", (_, _) => VolcanicCore.Reset()),
+            ModuleActions.SceneUnloaded("Volcanic.CoreCleanup", (_, _) => { VolcanicCore.Reset(); Witchfire.Reset(); }),
             ModuleActions.SceneUnloaded("Lagon.CoreCleanup", (_, _) => LagonCore.Reset()),
+            ModuleActions.SceneUnloaded("Gaspar.CoreCleanup", (_, _) => GasparCore.Reset()),
+            ModuleActions.SceneUnloaded("Abomination.SoulstoneCleanup", (_, _) => AmalgamatedSoulstone.Reset()),
+            ModuleActions.SceneUnloaded("Uhkeiros.MarrowCleanup", (_, _) => { UhkeirosMarrow.Reset(); UhkeirosCombat.Reset(); SoulpinStrikeEffects.Clear(); UhkeirosAuraEffects.Clear(); }),
             ModuleActions.SceneUnloaded("Heorot.EssenceCleanup", (_, _) => EssenceOfTyranny.Reset()),
             // Preserve the legacy quit order, even if one of these actions fails.
             ModuleActions.Shutdown("Inspector.Stop", InspectorServer.Stop),
             ModuleActions.Shutdown("Heorot.AuraDispose", HeorotAuraEffects.Clear),
             ModuleActions.Shutdown("Volcanic.AuraDispose", VolcanicAuraEffects.Clear),
+            ModuleActions.Shutdown("Rahyeh.EffectsDispose", RahyehEffects.Clear),
+            ModuleActions.Shutdown("Argentus.EffectsDispose", ArgentusEffects.Clear),
             ModuleActions.Shutdown("Lagon.AuraDispose", LagonAuraEffects.Clear),
+            ModuleActions.Shutdown("Gaspar.AuraDispose", GasparAuraEffects.Clear),
+            ModuleActions.Shutdown("Abomination.AuraDispose", AbominationAuraEffects.Clear),
             ModuleActions.Shutdown("Frenzy.ChargeEffectsDispose", FrenzyChargeEffects.Clear),
             ModuleActions.Shutdown("Heorot.CoreDispose", HeorotCore.Reset),
             ModuleActions.Shutdown("Volcanic.CoreDispose", VolcanicCore.Reset),
             ModuleActions.Shutdown("Lagon.CoreDispose", LagonCore.Reset),
+            ModuleActions.Shutdown("Gaspar.CoreDispose", GasparCore.Reset),
+            ModuleActions.Shutdown("Abomination.SoulstoneDispose", AmalgamatedSoulstone.Reset),
+            ModuleActions.Shutdown("Uhkeiros.StrikeDispose", SoulpinStrikeEffects.Clear),
+            ModuleActions.Shutdown("Uhkeiros.AuraDispose", UhkeirosAuraEffects.Clear),
+            ModuleActions.Shutdown("Uhkeiros.MarrowDispose", UhkeirosMarrow.Reset),
+            ModuleActions.Shutdown("Rahyeh.HeartDispose", RahyehHeart.Reset),
+            ModuleActions.Shutdown("Argentus.EclipseDispose", DevotedEclipse.Reset),
             ModuleActions.Shutdown("Bazaar.Save", OfflineBazaarMarket.SaveOnQuit),
             ModuleActions.Shutdown("Unity.Cache", () => { Caching.ClearCache(); }),
         }, new LoggerFaultSink());

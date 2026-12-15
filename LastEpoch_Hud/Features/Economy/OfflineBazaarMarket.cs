@@ -255,8 +255,13 @@ internal static partial class OfflineBazaarMarket
             return;
         }
         BazaarFocus(now);
-        BackgroundWork(now);
-        BackgroundRotate(now);
+        // One listing can take 100 ms to build, a visible hitch, and the time budget cannot interrupt it. So the shelves
+        // restock only while the Bazaar is on screen; what is due meanwhile is made then.
+        if (_bazaarOpen)
+        {
+            BackgroundWork(now);
+            BackgroundRotate(now);
+        }
         if (now < _nextTickAt)
         {
             return;

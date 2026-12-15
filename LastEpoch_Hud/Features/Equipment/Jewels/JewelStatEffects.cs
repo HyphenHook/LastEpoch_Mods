@@ -15,11 +15,15 @@ namespace LastEpoch_Hud.Scripts.Mods.Items.Jewels;
 internal static class JewelStatEffects
 {
     private static Actor equippedActor;
+
+    /// <summary>The Damage As Extra shares by damage type the actor’s jewels give, or null. ExtraDamageOnBuild applies them.</summary>
+    internal static float[] ExtraSharesFor(Actor owner) =>
+        hasExtraDamage && !equippedActor.IsNullOrDestroyed() && owner == equippedActor ? extraDamage : null;
+
     private static bool hasExtraDamage;
     private static readonly float[] manaLeech = new float[4];
     private static readonly float[] extraDamage = new float[7];
     private static readonly List<LeechInstance> pendingLeech = new();
-    private static int extraLogged;
 
     /// <summary>What the Jewels currently give to damage and leech, for the inspector.</summary>
     internal static string Inspect() => "Jewel damage as extra (" + (hasExtraDamage ? "on" : "off") + "): "
@@ -156,23 +160,6 @@ internal static class JewelStatEffects
             __state = currentDamage;
             currentDamage = null;
             if (equippedActor.IsNullOrDestroyed() || __3 != equippedActor || __0 == null || __instance.actor == equippedActor) return;
-            // Work on a per-application copy. Never mutate cached skill damage, and calculate every
-            // extra type from the SAME original total, so different extra types cannot feed each other.
-            if (hasExtraDamage && __0.damage != null && __0.damage.Length >= 7)
-            {
-                var copy = __0.Copy();
-                var values = __0.damage.ToArray();
-                float before = values.Sum();
-                JewelAffixRules.ApplyExtraDamage(values, extraDamage);
-                if (extraLogged < 5)
-                {
-                    extraLogged++;
-                    Main.logger_instance?.Msg("Jewel damage as extra: a hit of " + before + " became " + values.Sum()
-                        + " (extra fractions " + string.Join("/", extraDamage.Select(x => x.ToString("0.###"))) + ")");
-                }
-                copy.damage = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<float>(values);
-                __0 = copy;
-            }
             AT tags = __0.getTags();
             float fraction = manaLeech[0];
             for (int i = 1; i < 4; i++) if ((tags & leechTags[i]) != 0) fraction += manaLeech[i];

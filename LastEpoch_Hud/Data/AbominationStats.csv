@@ -1,0 +1,14 @@
+# Amalgamated Soulstone buffs: the native stats each buff grants. These numbers are embedded in the mod at compile time, so edit them here and rebuild.
+# Buff = Amalgamation (of Flesh), Assimilation (of Strength) or Convulsion (Abomination's Convulsion).
+# Kind = Added | Increased | AilmentChance | MoreAgainst (Property is then a ConditionalDamageProperty such as ToBleedingEnemies).
+# Property = a game stat name (SyntheticProperty), or for AilmentChance the ailment name. Tags = an AttackTag name or None.
+# Value: Added is a flat amount (area is a fraction, 0.05 = 5%); Increased, chances and MoreAgainst are fractions (0.3 = 30%).
+Buff,Kind,Property,Tags,Value
+Amalgamation,Increased,Health,None,0.3
+Amalgamation,Increased,Armour,None,0.3
+Assimilation,Added,Damage,Physical,40
+Assimilation,Increased,Damage,Physical,0.3
+Assimilation,Added,IncreasedAreaForAreaSkills,None,0.05
+Convulsion,AilmentChance,Bleed,None,0.85
+Convulsion,AilmentChance,PhysicalResShred,None,0.35
+Convulsion,MoreAgainst,ToBleedingEnemies,Physical,0.1

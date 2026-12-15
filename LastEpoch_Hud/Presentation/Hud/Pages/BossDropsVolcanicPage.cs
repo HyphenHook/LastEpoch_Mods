@@ -15,7 +15,7 @@ internal static class BossDropsVolcanicPage
     {
         page = HudFormPage.Build(parent, hud, font, id);
         if (page == null) return;
-        var card = page.AddCard("VolcanicCore", "Volcanic Shaman’s Core");
+        var card = page.AddCard("VolcanicCore", "Hellflame Cataclysm");
         page.AddText(card, "Rules", "Empowered Spirits of Fire, level 100 only. Drops once, when the last of the three Immortal Shamans falls. Two-buff variants always have distinct buffs.", 65f);
         page.AddToggle(card, "OverrideRates", "Override CSV drop rates",
             () => Ready && Save_Manager.instance.data.Items.Drop.VolcanicCoreOverride,

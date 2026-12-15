@@ -1,0 +1,5 @@
+# The Amalgamated Soulstone numbers no native stat can express. Embedded in the mod at compile time, so edit here and rebuild.
+Name,Value,Note
+ThornsHealthShare,0.15,Share of maximum Health gained as Thorns (0.15 = 15%)
+PhysicalLeech,0.006,Convulsion: share of Physical damage dealt that is leeched as Health (0.006 = 0.6%)
+CharacterSize,0.05,How much bigger the character gets (0.05 = 5%)

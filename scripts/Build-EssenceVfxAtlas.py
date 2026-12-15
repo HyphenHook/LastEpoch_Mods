@@ -13,8 +13,11 @@ from PIL import Image
 
 HERE = os.path.dirname(__file__)
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'LastEpoch_Hud', 'Assets', 'Source', 'essence_shatter_vfx', 'ForgeEssence_Atlas_8x5.png')
-OUT = os.path.join(HERE, '..', 'LastEpoch_Hud', 'Assets', 'Generated')
+GENERATED = os.path.join(HERE, '..', 'LastEpoch_Hud', 'Assets', 'Generated')
+OUT = os.path.join(GENERATED, 'EssenceOfTyranny')
+SHARED = os.path.join(GENERATED, 'Shared')
 os.makedirs(OUT, exist_ok=True)
+os.makedirs(SHARED, exist_ok=True)
 
 atlas = Image.open(SRC).convert('RGBA')
 assert atlas.size == (8 * 512, 5 * 768), atlas.size
@@ -32,7 +35,7 @@ ring[..., 0] = 0.78 + 0.22 * core
 ring[..., 1] = 0.55 + 0.40 * core
 ring[..., 2] = 1.0
 ring[..., 3] = a
-Image.fromarray((np.clip(ring, 0, 1) * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'ring_violet.png'))
+Image.fromarray((np.clip(ring, 0, 1) * 255).astype(np.uint8), 'RGBA').save(os.path.join(SHARED, 'ring_violet.png'))
 # a four-pointed glimmer, white in the middle and violet at the tips, for the sparkles round an item in the forge slot
 size = 96
 yy, xx = np.mgrid[0:size, 0:size].astype(float)
@@ -50,5 +53,5 @@ star[..., 0] = 0.82 + 0.18 * core
 star[..., 1] = 0.66 + 0.34 * core
 star[..., 2] = 1.0
 star[..., 3] = a
-Image.fromarray((np.clip(star, 0, 1) * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'sparkle_star.png'))
+Image.fromarray((np.clip(star, 0, 1) * 255).astype(np.uint8), 'RGBA').save(os.path.join(SHARED, 'sparkle_star.png'))
 print('done')

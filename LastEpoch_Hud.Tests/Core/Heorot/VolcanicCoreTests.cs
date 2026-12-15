@@ -21,14 +21,21 @@ public sealed class VolcanicCoreTests
         var errors = new List<string>();
         var rows = HeorotTable.ParseStats(ShippedFile("VolcanicStats.csv"), errors);
         Assert.Empty(errors);
-        float Value(string buff, string property) => rows.Single(r => r.Buff == buff && r.Property == property).Value;
-        Assert.Equal(35f, Value("Wrath", "Damage"));
-        Assert.Equal(.85f, Value("Wrath", "Ignite"));
-        Assert.Equal(.35f, Value("Hunger", "FireResShred"));
-        Assert.Equal(.45f, rows.Single(r => r.Buff == "Hunger" && r.Kind == "Increased").Value);
-        Assert.Equal(.3f, Value("Vessel", "FireResistance"));
-        Assert.Equal(.3f, Value("Vessel", "NecroticResistance"));
-        Assert.Equal(6, rows.Count);
+        float Value(string buff, string kind, string property, string tags) =>
+            rows.Single(r => r.Buff == buff && r.Kind == kind && r.Property == property && r.Tags == tags).Value;
+        Assert.Equal(20f, Value("Wrath", "Added", "Damage", "Necrotic"));
+        Assert.Equal(15f, Value("Wrath", "Added", "Damage", "Fire"));
+        Assert.Equal(.5f, Value("Wrath", "AilmentChance", "Damned", "None"));
+        Assert.Equal(.5f, Value("Wrath", "AilmentChance", "Ignite", "None"));
+        Assert.Equal(.2f, Value("Hunger", "Increased", "Damage", "Necrotic"));
+        Assert.Equal(.15f, Value("Hunger", "Increased", "Damage", "Fire"));
+        Assert.DoesNotContain(rows, r => r.Property == "HealthLeech"); // the Necrotic-only leech is in the values file
+        Assert.Equal(.2f, Value("Hunger", "AilmentChance", "FireResShred", "None"));
+        Assert.Equal(.2f, Value("Hunger", "AilmentChance", "NecroticResShred", "None"));
+        Assert.Equal(.25f, Value("Vessel", "Added", "FireResistance", "None"));
+        Assert.Equal(.25f, Value("Vessel", "Added", "NecroticResistance", "None"));
+        Assert.Equal(.1f, Value("Vessel", "More", "Health", "None"));
+        Assert.Equal(11, rows.Count);
     }
 
     [Fact]
@@ -40,46 +47,25 @@ public sealed class VolcanicCoreTests
         VolcanicValues.Set(values);
         try
         {
-            Assert.Equal(.02f, VolcanicValues.FireLeech);
-            Assert.Equal(.02f, VolcanicValues.NecroticLeech);
-            Assert.Equal(1f, VolcanicValues.IgniteAttackersChance);
-            Assert.Equal(50f, VolcanicValues.IgniteDamagePerResistance);
+            Assert.Equal(10f, VolcanicValues.WitchfireRadius);
+            Assert.Equal(3f, VolcanicValues.WitchfireInterval);
+            Assert.Equal(1, VolcanicValues.WitchfireExtraStacks);
         }
         finally { VolcanicValues.Set(new Dictionary<string, float>()); }
     }
 
     [Fact]
-    public void HungerLeechesTwoPercentOfEachDamageType()
+    public void AnEnemyWaitsBeforeItsNextWitchfire()
     {
-        VolcanicValues.Set(new Dictionary<string, float>());
-        Assert.Equal(7f, VolcanicValues.LeechedHealth(200, 150), 4);
-        Assert.Equal(4f, VolcanicValues.LeechedHealth(200, 0), 4);
-        Assert.Equal(0f, VolcanicValues.LeechedHealth(-5, float.NaN));
+        var schedule = new WitchfireSchedule();
+        var enemy = new IntPtr(1);
+        Assert.True(schedule.Take(enemy, 0, 3));
+        Assert.False(schedule.Take(enemy, 2.9, 3));
+        Assert.True(schedule.Take(new IntPtr(2), 1, 3));
+        Assert.True(schedule.Take(enemy, 3, 3));
+        schedule.Prune(10);
+        Assert.Equal(0, schedule.Count);
     }
-
-    [Fact]
-    public void IgniteDamageScalesWithFireResistance()
-    {
-        VolcanicValues.Set(new Dictionary<string, float>());
-        Assert.Equal(3750f, VolcanicValues.IgniteDamage(.75f), 1);
-        Assert.Equal(1500f, VolcanicValues.IgniteDamage(.3f), 1);
-        Assert.Equal(6000f, VolcanicValues.IgniteDamage(1.2f), 1); // uncapped: above the game's 75% cap still counts
-        Assert.Equal(0f, VolcanicValues.IgniteDamage(-.2f));
-        Assert.Equal(0f, VolcanicValues.IgniteDamage(float.NaN));
-        VolcanicValues.Set(new Dictionary<string, float> { ["IgniteDamagePerResistance"] = 2.5f });
-        try { Assert.Equal(187.5f, VolcanicValues.IgniteDamage(.75f), 3); }
-        finally { VolcanicValues.Set(new Dictionary<string, float>()); }
-    }
-
-    [Theory]
-    [InlineData(1.2f, .1, 2)]
-    [InlineData(1.2f, .5, 1)]
-    [InlineData(1f, .99, 1)]
-    [InlineData(.4f, .3, 1)]
-    [InlineData(.4f, .6, 0)]
-    [InlineData(0f, 0, 0)]
-    public void VesselIgnitesAttackersWithTheWholePartAndARemainderChance(float chance, double roll, int stacks) =>
-        Assert.Equal(stacks, VolcanicValues.IgniteStacks(chance, roll));
 
     [Fact]
     public void TheCoreUsesItsOwnUniqueAndTheSameBuffBandsAsHeorotsCore()

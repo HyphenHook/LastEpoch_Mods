@@ -82,7 +82,7 @@ internal static class VolcanicCore
         if (!announced && registrar.IsRegistered)
         {
             announced = true;
-            Main.logger_instance?.Msg("Registered Volcanic Shaman’s Core: one unique whose buff combination is a protected roll on the item; drops when the three Immortal Shamans fall.");
+            Main.logger_instance?.Msg("Registered Hellflame Cataclysm: one unique whose buff combination is a protected roll on the item; drops when the three Immortal Shamans fall.");
         }
     }
 
@@ -150,7 +150,7 @@ internal static class VolcanicCore
     internal static ItemDataUnpacked Create(int mask, int legendaryPotential)
     {
         if (mask < 1 || mask > HeorotCoreRules.CombinationCount || !registrar.IsRegistered)
-            throw new InvalidOperationException("Volcanic Shaman’s Core is not registered.");
+            throw new InvalidOperationException("Hellflame Cataclysm is not registered.");
         if (legendaryPotential < 1 || legendaryPotential > 4) throw new ArgumentOutOfRangeException(nameof(legendaryPotential));
         var item = new ItemDataUnpacked
         {
@@ -170,13 +170,13 @@ internal static class VolcanicCore
         var restored = new ItemDataUnpacked(item.GetID());
         if (!IsCore(restored) || restored.uniqueID != item.uniqueID || restored.legendaryPotential != legendaryPotential
             || MaskOf(restored) != mask)
-            throw new InvalidOperationException("Volcanic Shaman’s Core did not survive native item serialization.");
+            throw new InvalidOperationException("Hellflame Cataclysm did not survive native item serialization.");
         return item;
     }
 
     internal static string Inspect()
     {
-        if (!registrar.IsRegistered) return "Volcanic Shaman's Core registration is pending or failed. Check the mod log.";
+        if (!registrar.IsRegistered) return "Hellflame Cataclysm registration is pending or failed. Check the mod log.";
         var lines = new List<string>();
         for (int mask = 1; mask <= HeorotCoreRules.CombinationCount; mask++)
         {
@@ -228,20 +228,20 @@ internal static class VolcanicCore
         if (!enemy.isBoss() || enemy.IsMinionOfPlayer() || !timelineBossEncounter) return null;
         if (!rolledDeaths.Add(enemy.Pointer)) return null;
         shamansDown.Add(enemy.Pointer);
-        log("Volcanic Shaman’s Core: " + enemy.gameObject.name + " died (" + shamansDown.Count + " of " + VolcanicCoreRules.BossCount
+        log("Hellflame Cataclysm: " + enemy.gameObject.name + " died (" + shamansDown.Count + " of " + VolcanicCoreRules.BossCount
             + "); offline=" + offline + ", level=" + level);
         if (!VolcanicCoreRules.CanDrop(offline, true, false, true, true, level, shamansDown.Count)) return null;
         var weights = VariantChances(out bool direct);
         double baseChance = HeorotCoreRules.CombinedChance(weights);
         if (baseChance <= 0)
         {
-            log("Volcanic Shaman’s Core: no drop, the combined chance is 0 (rates " + string.Join("/", weights) + ").");
+            log("Hellflame Cataclysm: no drop, the combined chance is 0 (rates " + string.Join("/", weights) + ").");
             return null;
         }
         double chance = direct ? baseChance
             : HeorotCore.ScaledChance(baseChance);
         bool dropped = random.NextDouble() < chance;
-        log("Volcanic Shaman’s Core: drop chance " + chance + " (" + (direct ? "direct" : "scaled from " + baseChance)
+        log("Hellflame Cataclysm: drop chance " + chance + " (" + (direct ? "direct" : "scaled from " + baseChance)
             + ", rates " + string.Join("/", weights) + ") -> " + (dropped ? "drops" : "no drop"));
         return dropped ? new DropPlan { Position = enemy.position(), Corruption = HeorotCore.CurrentCorruption(), Level = level, VariantWeights = weights } : null;
     }
@@ -259,7 +259,7 @@ internal static class VolcanicCore
     {
         int count = HeorotCoreRules.WeightedTier(random.NextDouble(), plan.VariantWeights);
         int mask = HeorotCoreRules.MaskForVariant(count, random.Next(3));
-        log("Volcanic Shaman’s Core: creating a " + count + "-buff Core (buffs " + mask + ").");
+        log("Hellflame Cataclysm: creating a " + count + "-buff Core (buffs " + mask + ").");
         var item = Create(mask, 1);
         int lp = item.RollLegendaryPotential(UniqueList.getUnique(VolcanicCoreRules.UniqueId),
             1, plan.Level, plan.Corruption, 1, out _, 1);

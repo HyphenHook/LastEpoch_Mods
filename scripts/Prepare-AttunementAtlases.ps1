@@ -1,5 +1,5 @@
 # Bake the same cell-local alpha feather formerly calculated on first orb selection.
-param([string]$AssetDirectory = "$PSScriptRoot/../LastEpoch_Hud/Assets/Generated")
+param([string]$AssetDirectory = "$PSScriptRoot/../LastEpoch_Hud/Assets/Generated/Attunement")
 Add-Type -AssemblyName System.Drawing
 Add-Type -ReferencedAssemblies System.Drawing.Common,System.Drawing.Primitives,System.Private.Windows.GdiPlus,System.Private.Windows.Core,System.Runtime.InteropServices -TypeDefinition @"
 using System;

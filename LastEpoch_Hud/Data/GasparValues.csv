@@ -1,0 +1,10 @@
+# Gaspar's Core buffs: the named numbers used by custom code. Embedded at compile time; edit here and rebuild.
+Name,Value,Note
+TrinityInterval,5,Gaspar's Trinity: seconds before a new element is picked at random (it can repeat)
+ExplosionRadius,4,Gaspar's Divergence: metres around a killed enemy that had Ignite Chill and Shock
+ExplosionHealthShare,0.01,Gaspar's Divergence: share of its maximum health dealt as EACH of Fire Cold and Lightning (0.01 = 1%)
+BarrierPerLevel,40,Gaspar's Convergence: Elemental Barrier per character level
+BarrierDelay,5,Gaspar's Convergence: seconds without an elemental hit before the Barrier refills
+BarrierRefillSeconds,5,Gaspar's Convergence: seconds to refill from empty
+AuraRange,10,Gaspar's Convergence: radius in metres of the curse zone around the character
+AuraResistance,0.1,Gaspar's Convergence: elemental resistance taken from those enemies (0.1 = 10%)

@@ -65,7 +65,7 @@ internal static class LagonBuffs
             case LagonBuffKind.Conduit:
                 yield return "Every " + HeorotBuffs.Number(LagonValues.CriticalVulnerabilityInterval) + " seconds, apply Critical Vulnerability to enemies within "
                     + HeorotBuffs.Number(LagonValues.CriticalVulnerabilityRange) + " metres.";
-                yield return Percent(LagonValues.LeechedWardShare) + "% of Lightning damage dealt is leeched as Ward.";
+                yield return Percent(LagonValues.LeechedWardShare) + "% of Lightning Damage is Leeched as Ward";
                 break;
             case LagonBuffKind.Grounding:
                 yield return "Gain " + HeorotBuffs.Number(LagonValues.WardPerResistance) + " Ward per 1% uncapped Lightning Resistance when you are hit by Lightning damage ("

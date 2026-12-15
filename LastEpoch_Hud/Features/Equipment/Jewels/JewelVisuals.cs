@@ -24,6 +24,11 @@ internal static class JewelVisuals
             : HeorotCore.IsCore(item) ? "heorot_core"
             : VolcanicCore.IsCore(item) ? "volcanic_core"
             : LagonCore.IsCore(item) ? "lagon_core"
+            : GasparCore.IsCore(item) ? "gaspar_core"
+            : AmalgamatedSoulstone.IsSoulstone(item) ? "abomination_core"
+            : UhkeirosMarrow.IsMarrow(item) ? "uhkeiros_core"
+            : RahyehHeart.IsHeart(item) ? "rahyeh_core"
+            : DevotedEclipse.IsEclipse(item) ? "argentus_core"
             : Assets[item.subType];
         var sprite = OrbArt.Named(asset);
         if (sprite != null) Owned.Add(sprite);
@@ -49,6 +54,11 @@ internal static class JewelVisuals
         if (HeorotCore.IsCore(item)) return Core.Heorot.HeorotCoreRules.Name;
         if (VolcanicCore.IsCore(item)) return Core.Volcanic.VolcanicCoreRules.Name;
         if (LagonCore.IsCore(item)) return Core.Lagon.LagonCoreRules.Name;
+        if (GasparCore.IsCore(item)) return Core.Gaspar.GasparCoreRules.Name;
+        if (AmalgamatedSoulstone.IsSoulstone(item)) return Core.Abomination.AmalgamatedSoulstoneRules.Name;
+        if (UhkeirosMarrow.IsMarrow(item)) return Core.Uhkeiros.UhkeirosMarrowRules.Name;
+        if (RahyehHeart.IsHeart(item)) return Core.Rahyeh.RahyehHeartRules.Name;
+        if (DevotedEclipse.IsEclipse(item)) return Core.Argentus.DevotedEclipseRules.Name;
         string baseName = JewelBaseType.Names[item.subType];
         string prefix = null, suffix = null;
         int prefixTier = -1, suffixTier = -1;

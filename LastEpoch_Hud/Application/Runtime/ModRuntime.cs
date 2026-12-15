@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using LastEpoch_Hud.Core.Runtime;
 
 namespace LastEpoch_Hud.Application.Runtime;
@@ -25,6 +26,10 @@ public sealed class ModRuntime
     private readonly long reportInterval;
     public bool IsInitialized { get; private set; }
     public bool IsShutdown { get; private set; }
+    /// <summary>How long the last complete tick took, and the module that took the most of it.</summary>
+    public double LastTickMilliseconds { get; private set; }
+    public double SlowestModuleMilliseconds { get; private set; }
+    public string SlowestModule { get; private set; }
 
     public ModRuntime(IEnumerable<IRuntimeModule> modules, IRuntimeFaultSink faults,
         Func<long> milliseconds = null, long reportIntervalMilliseconds = 60_000)
@@ -81,8 +86,12 @@ public sealed class ModRuntime
 
     private void Dispatch(LifecyclePhase phase, int buildIndex = 0, string sceneName = null)
     {
+        bool timed = phase == LifecyclePhase.Tick;
+        double total = 0, worst = 0;
+        string worstName = null;
         foreach (var call in calls[phase])
         {
+            long started = timed ? Stopwatch.GetTimestamp() : 0;
             try
             {
                 if (call.SceneInvoke != null) call.SceneInvoke(buildIndex, sceneName);
@@ -107,6 +116,19 @@ public sealed class ModRuntime
                 }
                 catch { /* Fault reporting is best effort. */ }
             }
+            finally
+            {
+                if (timed)
+                {
+                    double took = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency;
+                    total += took;
+                    if (took > worst) { worst = took; worstName = call.Name; }
+                }
+            }
         }
+        if (!timed) return;
+        LastTickMilliseconds = total;
+        SlowestModuleMilliseconds = worst;
+        SlowestModule = worstName;
     }
 }

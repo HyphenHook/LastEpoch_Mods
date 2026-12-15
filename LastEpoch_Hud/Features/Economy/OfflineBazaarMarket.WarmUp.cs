@@ -25,7 +25,7 @@ internal static partial class OfflineBazaarMarket
     private const double WarmStallSeconds = 4; // give up on one stall that will not fill
     private const double WarmReadySeconds = 4; // the game must have been ready this long
 
-    // Off (Mod Menu > World > Misc) skips the hold-the-game warm-up. The shelves then fill in the background, a stall at a time.
+    // Off (Mod Menu > World > Misc) skips the hold-the-game warm-up. The shelves then fill while the Bazaar is on screen.
     private static bool WarmUpEnabled => ModSettings.Bazaar.WarmUp.Value;
 
     private static bool _warmDone;
@@ -39,7 +39,7 @@ internal static partial class OfflineBazaarMarket
     private static float _warmSavedScale = 1f;
     private static int _warmListings;
 
-    // Background rotation after the warm-up: one stall at a time, so every shelf keeps moving.
+    // Rotation after the warm-up, while the Bazaar is on screen: one stall at a time, so every shelf keeps moving.
     private static int _bgStall;
     private static bool _bgPrepared;
     private const double ActiveStallSeconds = 60; // a stall you looked at this recently has the market's attention

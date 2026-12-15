@@ -86,10 +86,24 @@ internal static class HeorotBuffs
         var tags = TagsOf(row);
         if (row.Kind == "AilmentChance")
             return Stats.AilmentChanceStat((AilmentID)Enum.Parse(typeof(AilmentID), row.Property, true), tags, row.Value, 0);
+        if (row.Kind == "MoreAgainst")
+            return Stats.ConditionalMoreDamageStat(Against(row), tags, row.Value);
         var property = (SP)Enum.Parse(typeof(SP), row.Property, true);
+        if (row.Kind == "More") return Stats.MoreStat(property, tags, row.Value, 0, 0);
         return row.Kind == "Increased"
             ? Stats.IncreasedStat(property, tags, row.Value, 0, 0)
             : Stats.AddedStat(property, tags, row.Value, 0, 0);
+    }
+
+    private static ConditionalDamageProperty Against(HeorotStatRow row) =>
+        (ConditionalDamageProperty)Enum.Parse(typeof(ConditionalDamageProperty), row.Property, true);
+
+    // "ToBleedingEnemies" reads "to Bleeding enemies".
+    private static string MoreAgainstLine(HeorotStatRow row)
+    {
+        string target = row.Property.StartsWith("To", StringComparison.Ordinal) ? row.Property.Substring(2) : row.Property;
+        if (target.EndsWith("Enemies", StringComparison.Ordinal)) target = target.Substring(0, target.Length - "Enemies".Length);
+        return Number(row.Value * 100f) + "% more " + (row.Tags is "" or "None" ? "" : row.Tags + " ") + "Damage to " + target + " enemies";
     }
 
     internal static string Number(float value) =>
@@ -108,18 +122,27 @@ internal static class HeorotBuffs
         var tags = TagsOf(row);
         // The game's wording says only "Ailment" for a chance to inflict a particular ailment, so name it here.
         if (row.Kind == "AilmentChance")
-            return "+" + Number(row.Value * 100f) + "% chance to inflict " + AilmentName(row.Property) + " on hit";
+            return "+" + Number(row.Value * 100f) + "% chance to inflict " + AilmentName(row.Property) + " on hit"
+                + (tags == AT.None ? "" : " with " + tags + " skills");
+        if (row.Kind == "MoreAgainst") return MoreAgainstLine(row);
         var property = (SP)Enum.Parse(typeof(SP), row.Property, true);
         // ...and it leaves the kind of damage out of an added Damage stat, so say which damage it is.
         if (row.Kind == "Added" && property == SP.Damage && tags != AT.None)
             return "+" + Number(row.Value) + " " + tags + " Damage";
-        string line = NativeStatLine(property, row.Kind == "Increased" ? BaseStats.ModType.INCREASED : BaseStats.ModType.ADDED, row.Value, tags);
+        // Worded like the minion and totem lines that sit beside it.
+        if (row.Kind == "Added" && property == SP.MaximumCompanions)
+            return "+" + Number(row.Value) + " maximum Companions";
+        // Penetration is limited to one element too.
+        if (row.Kind == "Added" && property == SP.Penetration && tags != AT.None)
+            return "+" + Number(row.Value * 100f) + "% " + tags + " Penetration";
+        var type = row.Kind == "Increased" ? BaseStats.ModType.INCREASED : row.Kind == "More" ? BaseStats.ModType.MORE : BaseStats.ModType.ADDED;
+        string line = NativeStatLine(property, type, row.Value, tags);
         return row.Kind == "Increased" && property == SP.Damage ? EnsureTagged(line, tags) : line;
     }
 
     // Plain wording for when the game's own stat wording is not available.
-    internal static string PlainLine(HeorotStatRow row) =>
-        (row.Kind == "Increased" || row.Kind == "AilmentChance" ? (row.Value * 100f).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%"
+    internal static string PlainLine(HeorotStatRow row) => row.Kind == "MoreAgainst" ? MoreAgainstLine(row) :
+        (row.Kind == "Increased" || row.Kind == "More" || row.Kind == "AilmentChance" ? (row.Value * 100f).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%"
             : row.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))
         + " " + (row.Kind == "AilmentChance" ? AilmentName(row.Property) + " chance" : row.Property) + (row.Tags is "" or "None" ? "" : " (" + row.Tags + ")");
 
@@ -297,6 +320,31 @@ internal static class HeorotBuffs
                     __result = Core.Heorot.BuffHoverText.Description(volcanic);
                     return false;
                 }
+                if (Gaspar.GasparBuffs.TryDescription(__instance, out string gaspar))
+                {
+                    __result = Core.Heorot.BuffHoverText.Description(gaspar);
+                    return false;
+                }
+                if (Abomination.AbominationBuffs.TryDescription(__instance, out string abomination))
+                {
+                    __result = Core.Heorot.BuffHoverText.Description(abomination);
+                    return false;
+                }
+                if (Uhkeiros.UhkeirosBuffs.TryDescription(__instance, out string uhkeiros))
+                {
+                    __result = Core.Heorot.BuffHoverText.Description(uhkeiros);
+                    return false;
+                }
+                if (Argentus.ArgentusBuffs.TryDescription(__instance, out string argentus))
+                {
+                    __result = Core.Heorot.BuffHoverText.Description(argentus);
+                    return false;
+                }
+                if (Rahyeh.RahyehBuffs.TryDescription(__instance, out string rahyeh))
+                {
+                    __result = Core.Heorot.BuffHoverText.Description(rahyeh);
+                    return false;
+                }
                 if (!Lagon.LagonBuffs.TryDescription(__instance, out string lagon)) return true;
                 __result = Core.Heorot.BuffHoverText.Description(lagon);
                 return false;
@@ -330,7 +378,37 @@ internal static class HeorotBuffs
                     Lagon.LagonBuffs.ApplyIcon(__instance);
                     return;
                 }
+                if (__instance.isAilment && Gaspar.GasparBuffs.TryKind(__instance.id, out _))
+                {
+                    Gaspar.GasparBuffs.ApplyIcon(__instance);
+                    return;
+                }
+                if (__instance.isAilment && Abomination.AbominationBuffs.TryKind(__instance.id, out _))
+                {
+                    Abomination.AbominationBuffs.ApplyIcon(__instance);
+                    return;
+                }
+                if (__instance.isAilment && Uhkeiros.UhkeirosBuffs.TryKind(__instance.id, out _))
+                {
+                    Uhkeiros.UhkeirosBuffs.ApplyIcon(__instance);
+                    return;
+                }
+                if (__instance.isAilment && Argentus.ArgentusBuffs.TryKind(__instance.id, out _))
+                {
+                    Argentus.ArgentusBuffs.ApplyIcon(__instance);
+                    return;
+                }
+                if (__instance.isAilment && Rahyeh.RahyehBuffs.TryKind(__instance.id, out _))
+                {
+                    Rahyeh.RahyehBuffs.ApplyIcon(__instance);
+                    return;
+                }
                 if (ownedIcons.Contains(__instance.content.overrideSprite)
+                    || Rahyeh.RahyehBuffs.OwnsIcon(__instance.content.overrideSprite)
+                    || Argentus.ArgentusBuffs.OwnsIcon(__instance.content.overrideSprite)
+                    || Uhkeiros.UhkeirosBuffs.OwnsIcon(__instance.content.overrideSprite)
+                    || Abomination.AbominationBuffs.OwnsIcon(__instance.content.overrideSprite)
+                    || Gaspar.GasparBuffs.OwnsIcon(__instance.content.overrideSprite)
                     || Volcanic.VolcanicBuffs.OwnsIcon(__instance.content.overrideSprite)
                     || Lagon.LagonBuffs.OwnsIcon(__instance.content.overrideSprite)
                     || FrenzyChargeEffects.OwnsIcon(__instance.content.overrideSprite)) __instance.content.overrideSprite = null;
@@ -351,7 +429,12 @@ internal static class HeorotBuffs
         [HarmonyPostfix]
         private static void Postfix(BuffUIEntry __instance, float __0)
         {
-            if (!__instance.isAilment || (!TryKind(__instance.id, out _) && !Volcanic.VolcanicBuffs.TryKind(__instance.id, out _) && !Lagon.LagonBuffs.TryKind(__instance.id, out _)) || __0 <= 1e20f) return;
+            if (!__instance.isAilment || (!TryKind(__instance.id, out _) && !Volcanic.VolcanicBuffs.TryKind(__instance.id, out _) && !Lagon.LagonBuffs.TryKind(__instance.id, out _)
+                    && !Gaspar.GasparBuffs.TryKind(__instance.id, out _)
+                    && !Abomination.AbominationBuffs.TryKind(__instance.id, out _)
+                    && !Uhkeiros.UhkeirosBuffs.TryKind(__instance.id, out _)
+                    && !Rahyeh.RahyehBuffs.TryKind(__instance.id, out _)
+                    && !Argentus.ArgentusBuffs.TryKind(__instance.id, out _)) || __0 <= 1e20f) return;
             __instance.noFixedDuration = true;
             __instance.ignoreRemainingDuration = true;
             __instance.timeOverlay?.SetActive(false);

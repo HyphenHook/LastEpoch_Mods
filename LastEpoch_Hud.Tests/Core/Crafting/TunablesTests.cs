@@ -40,6 +40,16 @@ public sealed class TunablesTests
         string.Join("/", LastEpoch_Hud.Scripts.Core.Volcanic.VolcanicCoreRules.VariantWeights),
         LastEpoch_Hud.Scripts.Core.Lagon.LagonCoreRules.DropChance,
         string.Join("/", LastEpoch_Hud.Scripts.Core.Lagon.LagonCoreRules.VariantWeights),
+        LastEpoch_Hud.Scripts.Core.Gaspar.GasparCoreRules.DropChance,
+        string.Join("/", LastEpoch_Hud.Scripts.Core.Gaspar.GasparCoreRules.VariantWeights),
+        LastEpoch_Hud.Scripts.Core.Abomination.AmalgamatedSoulstoneRules.DropChance,
+        string.Join("/", LastEpoch_Hud.Scripts.Core.Abomination.AmalgamatedSoulstoneRules.VariantWeights),
+        LastEpoch_Hud.Scripts.Core.Uhkeiros.UhkeirosMarrowRules.DropChance,
+        string.Join("/", LastEpoch_Hud.Scripts.Core.Uhkeiros.UhkeirosMarrowRules.VariantWeights),
+        LastEpoch_Hud.Scripts.Core.Rahyeh.RahyehHeartRules.DropChance,
+        string.Join("/", LastEpoch_Hud.Scripts.Core.Rahyeh.RahyehHeartRules.VariantWeights),
+        LastEpoch_Hud.Scripts.Core.Argentus.DevotedEclipseRules.DropChance,
+        string.Join("/", LastEpoch_Hud.Scripts.Core.Argentus.DevotedEclipseRules.VariantWeights),
     };
 
     [Fact]
@@ -47,7 +57,7 @@ public sealed class TunablesTests
     {
         var defaults = Snapshot();
         // The Cores are explicitly balanced through CSV overrides.
-        var shipped = Shipped().Where(pair => !pair.Key.StartsWith("HeorotCore.") && !pair.Key.StartsWith("VolcanicCore.") && !pair.Key.StartsWith("LagonCore."))
+        var shipped = Shipped().Where(pair => !pair.Key.StartsWith("HeorotCore.") && !pair.Key.StartsWith("VolcanicCore.") && !pair.Key.StartsWith("LagonCore.") && !pair.Key.StartsWith("GasparCore.") && !pair.Key.StartsWith("AmalgamatedSoulstone.") && !pair.Key.StartsWith("UhkeirosMarrow.") && !pair.Key.StartsWith("RahyehHeart.") && !pair.Key.StartsWith("DevotedEclipse."))
             .ToDictionary(pair => pair.Key, pair => pair.Value);
         using (Tunables.Scope(shipped))
         {

@@ -17,7 +17,6 @@ internal static class HeorotCombat
 {
     private const int ColdIndex = (int)DamageType.COLD;
     private const int FireIndex = (int)DamageType.FIRE;
-    private const int NecroticIndex = (int)DamageType.NECROTIC;
     [ThreadStatic] private static bool rebuilding;
 
     // Cached skill/ailment damage has already consumed the increased-damage pool. Keep its
@@ -154,7 +153,6 @@ internal static class HeorotCombat
                 if (increased > 0)
                     __0 = Rebuilt(__0, new List<(int Index, AT Tag, float Increased)>(1) { (ColdIndex, AT.Cold, increased) }, __3);
             }
-            Leech(__0, __3, __instance.actor);
         }
     }
 
@@ -192,57 +190,6 @@ internal static class HeorotCombat
         finally { rebuilding = false; }
     }
 
-    // Logi's Hunger: a share of the Fire and Necrotic damage the wearer deals comes back as Health.
-    private static void Leech(DamageStats damage, Actor attacker, Actor target)
-    {
-        if (damage?.damage == null || attacker.IsNullOrDestroyed() || attacker == target
-            || damage.damage.Length <= NecroticIndex || !VolcanicBuffs.IsActive(attacker, VolcanicBuffKind.Hunger)) return;
-        float health = VolcanicValues.LeechedHealth(damage.damage[FireIndex], damage.damage[NecroticIndex]);
-        if (health > 0 && float.IsFinite(health) && !attacker.health.IsNullOrDestroyed()) attacker.health.heal(health);
-    }
-
-    // Herkir's Vessel: whoever hits the wearer may be set alight. The game has no Ignite counterpart of its Chill retaliation.
-    [HarmonyPatch(typeof(AilmentReceiver), nameof(AilmentReceiver.whenHit))]
-    private static class IgniteAttackers
-    {
-        private static void Postfix(AilmentReceiver __instance, Actor __1)
-        {
-            var wearer = __instance.actor;
-            if (wearer.IsNullOrDestroyed() || __1.IsNullOrDestroyed() || __1 == wearer || __1.ailmentReceiver.IsNullOrDestroyed()
-                || !VolcanicBuffs.IsActive(wearer, VolcanicBuffKind.Vessel)) return;
-            float chance = VolcanicValues.IgniteAttackersChance * (1f + VolcanicBuffs.EffectOf(wearer, VolcanicBuffKind.Vessel));
-            int stacks = VolcanicValues.IgniteStacks(chance, ignite.NextDouble());
-            if (stacks <= 0) return;
-            // The burn deals Fire damage in proportion to the wearer's UNCAPPED Fire Resistance (every point of it, above the
-            // game's cap too), so it needs a damage record of its own.
-            float resistance = UncappedFireResistance(wearer);
-            float damage = VolcanicValues.IgniteDamage(resistance);
-            try
-            {
-                var definition = AilmentList.getAilment(AilmentID.Ignite);
-                if (damage > 0 && !definition.IsNullOrDestroyed())
-                {
-                    var record = new DamageStats();
-                    var amounts = new float[7];
-                    amounts[FireIndex] = damage;
-                    record.damage = new Il2CppStructArray<float>(amounts);
-                    record.baseDamageTypeTags = AT.Fire;
-                    __1.ailmentReceiver.ApplyAilmentWithDamageStats(definition, wearer, null, null, null, record,
-                        wearer.GetAlignment(), UseType.AilmentProc, stacks, 0f, 0f, 0f, false, 0f);
-                    if (igniteLogged++ < 5)
-                        Main.logger_instance?.Msg("Herkir’s Vessel: ignited " + __1.gameObject.name + " with " + stacks + " stack(s) of "
-                            + damage + " Fire damage (Fire Resistance " + resistance + ").");
-                    return;
-                }
-            }
-            catch (Exception ex)
-            {
-                if (igniteLogged++ < 5) Main.logger_instance?.Warning("Herkir’s Vessel: Ignite with damage failed (" + ex.Message + "); using a plain Ignite.");
-            }
-            __1.ailmentReceiver.ApplyStacksOfAilment(stacks, AilmentID.Ignite, wearer, 0f, 0f, false);
-        }
-    }
-
     // The game's own uncapped total (5.32 = 532%), which includes every source. Summing the Fire Resistance stat alone misses some.
     internal static float UncappedFireResistance(Actor actor)
     {
@@ -258,9 +205,7 @@ internal static class HeorotCombat
         return actor.IsNullOrDestroyed() || actor.stats.IsNullOrDestroyed() ? 0f : actor.stats.GetTotalAdded(SP.FireResistance, AT.None, 0, 0, false);
     }
 
-    private static int igniteLogged;
 
-    private static readonly System.Random ignite = new();
 
     private static Ailment canonicalChill, ordinaryChill, defenceChill;
 

@@ -14,7 +14,7 @@ internal static class BossDropsHeorotPage
     {
         page = HudFormPage.Build(parent, hud, font, id);
         if (page == null) return;
-        var card = page.AddCard("HeorotCore", "Heorot’s Core");
+        var card = page.AddCard("HeorotCore", "Core of the Endless Winter");
         page.AddText(card, "Rules", "Empowered level 100 monolith Heorot only. At most one Core per encounter. Two-buff variants always have distinct buffs.", 65f);
         page.AddToggle(card, "OverrideRates", "Override CSV drop rates",
             () => Ready && Save_Manager.instance.data.Items.Drop.HeorotCoreOverride,

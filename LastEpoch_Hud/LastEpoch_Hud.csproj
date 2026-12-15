@@ -139,6 +139,10 @@
       <HintPath>$(LastEpochPath)\MelonLoader\Il2CppAssemblies\UnityEngine.AIModule.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="UnityEngine.AnimationModule">
+      <HintPath>$(LastEpochPath)\MelonLoader\Il2CppAssemblies\UnityEngine.AnimationModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(LastEpochPath)\MelonLoader\Il2CppAssemblies\UnityEngine.CoreModule.dll</HintPath>
       <Private>False</Private>
@@ -200,9 +204,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Assets\Source\**" />
-    <EmbeddedResource Include="Assets\Generated\*.png" LogicalName="Generated.%(Filename)%(Extension)" />
+    <!-- Art is sorted into folders; its resource name is the file name alone, so names must be unique across them.
+         Only the Recombinator's sprite sets (its subfolders) keep their path. -->
+    <EmbeddedResource Include="Assets\Generated\**\*.png" Exclude="Assets\Generated\Recombinator\*\**" LogicalName="Generated.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Data\*.csv" LogicalName="Data.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Assets\Generated\Recombinator\**\*.png" LogicalName="Recombinator/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Generated\Recombinator\*\**\*.png" LogicalName="Recombinator/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <None Update="LastEpoch_Hud\Assets\lastepochmods">

@@ -1,0 +1,20 @@
+# Gaspar's Core buffs: the native stats each buff grants. These numbers are embedded in the mod at compile time, so edit them here and rebuild.
+# Buff = TrinityFire, TrinityCold, TrinityLightning (the three states of Gaspar's Trinity) or Divergence. Convergence has no native stats.
+# Kind = Added | Increased | AilmentChance. Property = a game stat name, or for AilmentChance the ailment name. Tags = an AttackTag name or None.
+# Value: Added is a flat amount (penetration is a fraction, 0.2 = 20%); Increased and chances are fractions (0.3 = 30%).
+Buff,Kind,Property,Tags,Value
+TrinityFire,Added,Damage,Fire,25
+TrinityFire,Increased,Damage,Fire,0.3
+TrinityFire,AilmentChance,Ignite,None,0.4
+TrinityCold,Added,Damage,Cold,25
+TrinityCold,Increased,Damage,Cold,0.3
+TrinityCold,AilmentChance,Chill,None,0.4
+TrinityLightning,Added,Damage,Lightning,25
+TrinityLightning,Increased,Damage,Lightning,0.3
+TrinityLightning,AilmentChance,Shock,None,0.4
+Divergence,Added,Penetration,Fire,0.1
+Divergence,Added,Penetration,Cold,0.1
+Divergence,Added,Penetration,Lightning,0.1
+Divergence,AilmentChance,FireResShred,None,0.3
+Divergence,AilmentChance,ColdResShred,None,0.3
+Divergence,AilmentChance,LightningResShred,None,0.3

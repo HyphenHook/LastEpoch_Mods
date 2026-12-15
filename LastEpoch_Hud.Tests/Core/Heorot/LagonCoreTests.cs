@@ -25,7 +25,7 @@ public sealed class LagonCoreTests
         Assert.Equal(55f, Value("Tempest", "Damage"));
         Assert.Equal(1.35f, Value("Tempest", "Shock"));
         Assert.Equal(.45f, Value("Conduit", "Damage"));
-        Assert.Equal(.6f, Value("Grounding", "LightningResistance"));
+        Assert.Equal(.45f, Value("Grounding", "LightningResistance"));
         Assert.Equal(.25f, Value("Grounding", "WardDecayThreshold"));
         Assert.Equal(5, rows.Count);
         Assert.All(rows, r => Assert.Contains(r.Kind, new[] { "Added", "Increased", "AilmentChance" }));
@@ -41,7 +41,7 @@ public sealed class LagonCoreTests
         try
         {
             Assert.Equal(.3f, LagonValues.EchoShare);
-            Assert.Equal(.02f, LagonValues.LeechedWardShare);
+            Assert.Equal(.006f, LagonValues.LeechedWardShare);
             Assert.Equal(10f, LagonValues.CriticalVulnerabilityRange);
             Assert.Equal(1f, LagonValues.CriticalVulnerabilityInterval);
             Assert.Equal(50f, LagonValues.WardPerResistance);
@@ -78,10 +78,10 @@ public sealed class LagonCoreTests
         Assert.Equal(expected, LagonValues.AtMaximumShock(stacks, limit));
 
     [Fact]
-    public void ConduitLeechesTwoPercentOfLightningAsWard()
+    public void ConduitLeechesPointSixPercentOfLightningAsWard()
     {
         LagonValues.Set(new Dictionary<string, float>());
-        Assert.Equal(4f, LagonValues.LeechedWard(200), 4);
+        Assert.Equal(1.2f, LagonValues.LeechedWard(200), 4);
         Assert.Equal(0f, LagonValues.LeechedWard(-1));
     }
 

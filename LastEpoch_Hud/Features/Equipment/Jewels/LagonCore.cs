@@ -82,7 +82,7 @@ internal static class LagonCore
         if (!announced && registrar.IsRegistered)
         {
             announced = true;
-            Main.logger_instance?.Msg("Registered Lagon’s Core: one unique whose buff combination is a protected roll on the item; drops when Lagon falls in an Empowered level-100 monolith.");
+            Main.logger_instance?.Msg("Registered Coralized Stormpearl: one unique whose buff combination is a protected roll on the item; drops when Lagon falls in an Empowered level-100 monolith.");
         }
     }
 
@@ -151,7 +151,7 @@ internal static class LagonCore
     internal static ItemDataUnpacked Create(int mask, int legendaryPotential)
     {
         if (mask < 1 || mask > HeorotCoreRules.CombinationCount || !registrar.IsRegistered)
-            throw new InvalidOperationException("Lagon’s Core is not registered.");
+            throw new InvalidOperationException("Coralized Stormpearl is not registered.");
         if (legendaryPotential < 1 || legendaryPotential > 4) throw new ArgumentOutOfRangeException(nameof(legendaryPotential));
         var item = new ItemDataUnpacked
         {
@@ -171,13 +171,13 @@ internal static class LagonCore
         var restored = new ItemDataUnpacked(item.GetID());
         if (!IsCore(restored) || restored.uniqueID != item.uniqueID || restored.legendaryPotential != legendaryPotential
             || MaskOf(restored) != mask)
-            throw new InvalidOperationException("Lagon’s Core did not survive native item serialization.");
+            throw new InvalidOperationException("Coralized Stormpearl did not survive native item serialization.");
         return item;
     }
 
     internal static string Inspect()
     {
-        if (!registrar.IsRegistered) return "Lagon’s Core registration is pending or failed. Check the mod log.";
+        if (!registrar.IsRegistered) return "Coralized Stormpearl registration is pending or failed. Check the mod log.";
         var lines = new List<string>();
         for (int mask = 1; mask <= HeorotCoreRules.CombinationCount; mask++)
         {
@@ -211,18 +211,18 @@ internal static class LagonCore
         if (!enemy.isBoss() || enemy.IsMinionOfPlayer() || !timelineBossEncounter) return null;
         if (!rolledDeaths.Add(enemy.Pointer)) return null;
         string name = enemy.gameObject.name;
-        log("Lagon’s Core: " + name + " died; offline=" + offline + ", level=" + level);
+        log("Coralized Stormpearl: " + name + " died; offline=" + offline + ", level=" + level);
         if (!LagonCoreRules.CanDrop(offline, true, false, true, true, level, name)) return null;
         var weights = VariantChances();
         double baseChance = HeorotCoreRules.CombinedChance(weights);
         if (baseChance <= 0)
         {
-            log("Lagon’s Core: no drop, the combined chance is 0 (rates " + string.Join("/", weights) + ").");
+            log("Coralized Stormpearl: no drop, the combined chance is 0 (rates " + string.Join("/", weights) + ").");
             return null;
         }
         double chance = HeorotCore.ScaledChance(baseChance);
         bool dropped = random.NextDouble() < chance;
-        log("Lagon’s Core: drop chance " + chance + " (scaled from " + baseChance + ", rates " + string.Join("/", weights)
+        log("Coralized Stormpearl: drop chance " + chance + " (scaled from " + baseChance + ", rates " + string.Join("/", weights)
             + ") -> " + (dropped ? "drops" : "no drop"));
         return dropped ? new DropPlan { Position = enemy.position(), Corruption = HeorotCore.CurrentCorruption(), Level = level, VariantWeights = weights } : null;
     }
@@ -240,7 +240,7 @@ internal static class LagonCore
     {
         int count = HeorotCoreRules.WeightedTier(random.NextDouble(), plan.VariantWeights);
         int mask = HeorotCoreRules.MaskForVariant(count, random.Next(3));
-        log("Lagon’s Core: creating a " + count + "-buff Core (buffs " + mask + ").");
+        log("Coralized Stormpearl: creating a " + count + "-buff Core (buffs " + mask + ").");
         var item = Create(mask, 1);
         int lp = item.RollLegendaryPotential(UniqueList.getUnique(LagonCoreRules.UniqueId),
             1, plan.Level, plan.Corruption, 1, out _, 1);

@@ -9,7 +9,7 @@ namespace LastEpoch_Hud.Scripts.Core.Heorot;
 public sealed class HeorotStatRow
 {
     public string Buff = "";
-    /// <summary>"Added", "Increased", or "AilmentChance" (Property is then an ailment name such as Chill).</summary>
+    /// <summary>"Added", "Increased", "AilmentChance" (Property is then an ailment name such as Chill), or "MoreAgainst".</summary>
     public string Kind = "";
     public string Property = "";
     public string Tags = "";
@@ -41,9 +41,9 @@ public static class HeorotTable
             }
             if (f.Count != StatColumns.Length) { errors?.Add("HeorotStats.csv line " + number + ": expected " + StatColumns.Length + " columns."); continue; }
             string kind = f[1].Trim();
-            if (kind != "Added" && kind != "Increased" && kind != "AilmentChance")
+            if (kind != "Added" && kind != "Increased" && kind != "More" && kind != "AilmentChance" && kind != "MoreAgainst")
             {
-                errors?.Add("HeorotStats.csv line " + number + ": Kind must be Added, Increased or AilmentChance.");
+                errors?.Add("HeorotStats.csv line " + number + ": Kind must be Added, Increased, More, AilmentChance or MoreAgainst.");
                 continue;
             }
             if (!float.TryParse(f[4], NumberStyles.Float, CultureInfo.InvariantCulture, out float value) || !float.IsFinite(value))
@@ -101,13 +101,9 @@ public static class HeorotValues
         current != null && current.TryGetValue(name, out float value) ? value : fallback;
 }
 
-/// <summary>The named numbers from VolcanicValues.csv (Logi’s Hunger and Herkir’s Vessel). Anything missing keeps its default.</summary>
+/// <summary>The named numbers from VolcanicValues.csv (Herkir’s Vessel). Anything missing keeps its default.</summary>
 public static class VolcanicValues
 {
-    public const string FireLeechName = "FireLeech";
-    public const string NecroticLeechName = "NecroticLeech";
-    public const string IgniteAttackersChanceName = "IgniteAttackersChance";
-    public const string IgniteDamagePerResistanceName = "IgniteDamagePerResistance";
 
     private static IReadOnlyDictionary<string, float> current;
 
@@ -116,26 +112,10 @@ public static class VolcanicValues
     public static float Get(string name, float fallback) =>
         current != null && current.TryGetValue(name, out float value) ? value : fallback;
 
-    public static float FireLeech => Math.Max(0f, Get(FireLeechName, .02f));
-    public static float NecroticLeech => Math.Max(0f, Get(NecroticLeechName, .02f));
-    public static float IgniteAttackersChance => Math.Max(0f, Get(IgniteAttackersChanceName, 1f));
-    /// <summary>Fire damage each Ignite on an attacker carries, per 1% of the wearer's uncapped Fire Resistance.</summary>
-    public static float IgniteDamagePerResistance => Math.Max(0f, Get(IgniteDamagePerResistanceName, 50f));
-
-    /// <summary>The Fire damage of one Ignite on an attacker, for a wearer with this uncapped Fire Resistance (0.75 = 75%, 1.2 = 120%).</summary>
-    public static float IgniteDamage(float fireResistance) =>
-        float.IsFinite(fireResistance) && fireResistance > 0 ? fireResistance * 100f * IgniteDamagePerResistance : 0f;
-
-    /// <summary>Health returned for a hit with the given Fire and Necrotic damage.</summary>
-    public static float LeechedHealth(float fireDamage, float necroticDamage) =>
-        (float.IsFinite(fireDamage) ? Math.Max(0f, fireDamage) * FireLeech : 0f)
-        + (float.IsFinite(necroticDamage) ? Math.Max(0f, necroticDamage) * NecroticLeech : 0f);
-
-    /// <summary>How many Ignite stacks an attacker gets: the whole part of the chance, plus one more with the chance’s remainder.</summary>
-    public static int IgniteStacks(float chance, double roll)
-    {
-        if (!float.IsFinite(chance) || chance <= 0) return 0;
-        int whole = (int)Math.Floor(chance);
-        return whole + (roll < chance - whole ? 1 : 0);
-    }
+    /// <summary>Logi’s Hunger: share of Necrotic damage dealt that is leeched as Health.</summary>
+    public static float NecroticLeech => Math.Max(0f, Get("NecroticLeech", .006f));
+    /// <summary>Herkir’s Vessel: how far it reaches, how often an enemy is given Witchfire, and the extra stacks it allows.</summary>
+    public static float WitchfireRadius => Math.Max(.1f, Get("WitchfireRadius", 10f));
+    public static float WitchfireInterval => Math.Max(.1f, Get("WitchfireInterval", 3f));
+    public static int WitchfireExtraStacks => Math.Clamp((int)Get("WitchfireExtraStacks", 1f), 0, 10);
 }
